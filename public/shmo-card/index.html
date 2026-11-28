@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shmo Card - Animated Themes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET & BASE STYLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* THEME SELECTOR */
+        .theme-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .theme-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .theme-btn.active {
+            color: white;
+        }
+
+        .theme-btn:nth-child(1) { border-left: 4px solid #6a89cc; }
+        .theme-btn:nth-child(2) { border-left: 4px solid #00ff9d; }
+        .theme-btn:nth-child(3) { border-left: 4px solid #d4af37; }
+
+        .theme-btn:nth-child(1).active { background: #6a89cc; }
+        .theme-btn:nth-child(2).active { background: #00c776; }
+        .theme-btn:nth-child(3).active { background: #d4af37; }
+
+        /* CARD CONTAINER */
+        .card-container {
+            width: 100%;
+            max-width: 420px;
+            transition: all 0.5s ease;
+        }
+
+        /* HIDDEN STATE FOR THEMES */
+        .theme {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .theme.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============================================
+           THEME 1: MINIMAL / ELEGANT
+           ============================================ */
+        .minimal-theme {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            padding: 30px 25px;
+            position: relative;
+        }
+
+        /* Profile Section */
+        .minimal-theme .profile-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .minimal-theme .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .minimal-theme .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.5s ease;
+        }
+
+        .minimal-theme .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .minimal-theme .avatar-border {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a89cc, #b8e994);
+            z-index: 1;
+            opacity: 0.7;
+            animation: rotate 10s linear infinite;
+        }
+
+        .minimal-theme .display-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .minimal-theme .bio {
+            font-size: 16px;
+            color: #7f8c8d;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        /* Social Icons */
+        .minimal-theme .social-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin: 25px 0 30px;
+        }
+
+        .minimal-theme .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .minimal-theme .social-icon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+            color: #6a89cc;
+        }
+
+        /* Buttons - Core Feature */
+        .minimal-theme .button-container {
+            margin: 30px 0;
+        }
+
+        .minimal-theme .button-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .minimal-theme .action-btn {
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 18px 24px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+        }
+
+        /* Button Hover Effects */
+        .minimal-theme .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            background: white;
+        }
+
+        .minimal-theme .action-btn:hover .btn-hover-effect {
+            transform: translateX(0);
+        }
+
+        /* Button Press Effect */
+        .minimal-theme .action-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.1s ease;
+        }
+
+        /* Button Icon */
+        .minimal-theme .btn-icon {
+            margin-right: 14px;
+            font-size: 18px;
+            color: #6a89cc;
+            transition: transform 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .minimal-theme .action-btn:hover .btn-icon {
+            transform: scale(1.1);
+        }
+
+        /* Button Hover Background Effect */
+        .minimal-theme .btn-hover-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(106, 137, 204, 0.05) 0%, rgba(184, 233, 148, 0.05) 100%);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+            z-index: 1;
+        }
+
+        /* Button Text */
+        .minimal-theme .btn-text {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Loading Spinner */
+        .minimal-theme .loading-spinner {
+            position: absolute;
+            right: 24px;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(106, 137, 204, 0.2);
+            border-top-color: #6a89cc;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            animation: spin 1s linear infinite;
+            z-index: 2;
+        }
+
+        /* Loading State */
+        .minimal-theme .action-btn[data-loading="true"] .loading-spinner {
+            opacity: 1;
+        }
+
+        .minimal-theme .action-btn[data-loading="true"] .btn-text {
+            opacity: 0.7;
+        }
+
+        .minimal-theme .action-btn[data-loading="true"] {
+            pointer-events: none;
+        }
+
+        /* Video Placeholder */
+        .minimal-theme .video-section {
+            margin: 25px 0;
+        }
+
+        .minimal-theme .video-placeholder {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 16px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6a89cc;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .minimal-theme .video-placeholder i {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* Contact Section */
+        .minimal-theme .contact-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .minimal-theme .contact-text {
+            color: #7f8c8d;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .minimal-theme .cta-btn {
+            padding: 14px 28px;
+            background: #6a89cc;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(106, 137, 204, 0.3);
+        }
+
+        .minimal-theme .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(106, 137, 204, 0.4);
+        }
+
+        .minimal-theme .hint {
+            font-size: 13px;
+            color: #95a5a6;
+            margin-top: 15px;
+        }
+
+        /* ============================================
+           THEME 2: FUTURISTIC / NEON
+           ============================================ */
+        .futuristic-theme {
+            background: #0a0e17;
+            border-radius: 24px;
+            overflow: hidden;
+            padding: 30px 25px;
+            position: relative;
+            border: 1px solid rgba(0, 255, 157, 0.1);
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(0, 255, 157, 0.05);
+        }
+
+        /* Futuristic Profile Section */
+        .futuristic-theme .profile-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .futuristic-theme .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .futuristic-theme .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+            border: 4px solid #0a0e17;
+            filter: contrast(1.1) brightness(1.05);
+            transition: transform 0.5s ease;
+        }
+
+        .futuristic-theme .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .futuristic-theme .avatar-border {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff9d, #00b8ff);
+            z-index: 1;
+            opacity: 0.8;
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { opacity: 0.6; box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
+            100% { opacity: 0.9; box-shadow: 0 0 30px rgba(0, 255, 157, 0.6); }
+        }
+
+        .futuristic-theme .display-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+
+        .futuristic-theme .bio {
+            font-size: 16px;
+            color: #a0aec0;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        /* Futuristic Social Icons */
+        .futuristic-theme .social-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin: 25px 0 30px;
+        }
+
+        .futuristic-theme .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            color: #00ff9d;
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 255, 157, 0.1);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+        }
+
+        .futuristic-theme .social-icon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(0, 255, 157, 0.4);
+            background: rgba(0, 255, 157, 0.1);
+            color: #fff;
+        }
+
+        /* Futuristic Buttons */
+        .futuristic-theme .button-container {
+            margin: 30px 0;
+        }
+
+        .futuristic-theme .button-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .futuristic-theme .action-btn {
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 18px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        /* Futuristic Button Hover Effects */
+        .futuristic-theme .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 157, 0.2);
+            border-color: rgba(0, 255, 157, 0.5);
+        }
+
+        .futuristic-theme .action-btn:hover .btn-hover-effect {
+            opacity: 1;
+        }
+
+        /* Futuristic Button Press Effect */
+        .futuristic-theme .action-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(0, 255, 157, 0.2);
+            transition: transform 0.1s ease;
+        }
+
+        /* Futuristic Button Icon */
+        .futuristic-theme .btn-icon {
+            margin-right: 14px;
+            font-size: 18px;
+            color: #00ff9d;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 0 8px rgba(0, 255, 157, 0.5);
+        }
+
+        .futuristic-theme .action-btn:hover .btn-icon {
+            transform: scale(1.2);
+            color: #fff;
+        }
+
+        /* Futuristic Button Hover Effect */
+        .futuristic-theme .btn-hover-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0, 255, 157, 0.1) 0%, rgba(0, 184, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1;
+        }
+
+        /* Futuristic Button Ripple Effect */
+        .futuristic-theme .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .futuristic-theme .action-btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 0.5; }
+            100% { transform: scale(40, 40); opacity: 0; }
+        }
+
+        /* Futuristic Loading Spinner */
+        .futuristic-theme .loading-spinner {
+            position: absolute;
+            right: 24px;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 255, 157, 0.2);
+            border-top-color: #00ff9d;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            animation: spin 1s linear infinite;
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+
+        /* Futuristic Loading State */
+        .futuristic-theme .action-btn[data-loading="true"] .loading-spinner {
+            opacity: 1;
+        }
+
+        .futuristic-theme .action-btn[data-loading="true"] {
+            background: rgba(0, 255, 157, 0.05);
+            border-color: rgba(0, 255, 157, 0.3);
+            animation: pulse-loading 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-loading {
+            0% { box-shadow: 0 4px 15px rgba(0, 255, 157, 0.1); }
+            50% { box-shadow: 0 4px 20px rgba(0, 255, 157, 0.3); }
+            100% { box-shadow: 0 4px 15px rgba(0, 255, 157, 0.1); }
+        }
+
+        /* Futuristic Video Placeholder */
+        .futuristic-theme .video-section {
+            margin: 25px 0;
+        }
+
+        .futuristic-theme .video-placeholder {
+            background: rgba(0, 255, 157, 0.05);
+            border-radius: 12px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #00ff9d;
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.1);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .futuristic-theme .video-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .futuristic-theme .video-placeholder i {
+            font-size: 48px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 0 15px rgba(0, 255, 157, 0.7);
+        }
+
+        .futuristic-theme .video-placeholder p {
+            position: relative;
+            z-index: 2;
+            font-weight: 600;
+        }
+
+        /* Futuristic Contact Section */
+        .futuristic-theme .contact-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .futuristic-theme .contact-text {
+            color: #a0aec0;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .futuristic-theme .cta-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #00ff9d, #00b8ff);
+            color: #0a0e17;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 255, 157, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .futuristic-theme .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 255, 157, 0.6);
+            animation: btn-glow 1.5s infinite alternate;
+        }
+
+        @keyframes btn-glow {
+            0% { box-shadow: 0 6px 25px rgba(0, 255, 157, 0.6); }
+            100% { box-shadow: 0 6px 30px rgba(0, 255, 157, 0.9); }
+        }
+
+        .futuristic-theme .hint {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 15px;
+        }
+
+        /* ============================================
+           THEME 3: CLASSY / PREMIUM
+           ============================================ */
+        .classy-theme {
+            background: linear-gradient(135deg, #fefefe 0%, #f5f5f5 100%);
+            border-radius: 24px;
+            overflow: hidden;
+            padding: 30px 25px;
+            position: relative;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.08),
+                0 5px 15px rgba(0, 0, 0, 0.03),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Classy Profile Section */
+        .classy-theme .profile-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .classy-theme .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .classy-theme .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+            border: 4px solid white;
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.1),
+                0 5px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.5s ease;
+        }
+
+        .classy-theme .avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.15),
+                0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .classy-theme .avatar-border {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4af37, #b8941f, #f5e6b3);
+            z-index: 1;
+            opacity: 0.8;
+            animation: rotate 10s linear infinite;
+        }
+
+        .classy-theme .display-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c1810;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .classy-theme .bio {
+            font-size: 16px;
+            color: #7a6a5c;
+            max-width: 320px;
+            margin: 0 auto;
+            font-style: italic;
+        }
+
+        /* Classy Social Icons */
+        .classy-theme .social-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin: 25px 0 30px;
+        }
+
+        .classy-theme .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            color: #b8941f;
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .classy-theme .social-icon:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 10px 20px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            color: #d4af37;
+            background: white;
+        }
+
+        /* Classy Buttons */
+        .classy-theme .button-container {
+            margin: 30px 0;
+        }
+
+        .classy-theme .button-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .classy-theme .action-btn {
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 18px 24px;
+            background: white;
+            border-radius: 16px;
+            text-decoration: none;
+            color: #2c1810;
+            font-weight: 600;
+            font-size: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 
+                0 5px 20px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+        }
+
+        /* Classy Button Hover Effects */
+        .classy-theme .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .classy-theme .action-btn:hover .btn-hover-effect {
+            opacity: 1;
+        }
+
+        /* Classy Button Press Effect */
+        .classy-theme .action-btn:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: transform 0.1s ease;
+        }
+
+        /* Classy Button Icon */
+        .classy-theme .btn-icon {
+            margin-right: 14px;
+            font-size: 18px;
+            color: #b8941f;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .classy-theme .action-btn:hover .btn-icon {
+            transform: scale(1.1);
+            color: #d4af37;
+        }
+
+        /* Classy Button Hover Effect */
+        .classy-theme .btn-hover-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.05) 0%, rgba(245, 230, 179, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1;
+        }
+
+        /* Classy Loading Spinner */
+        .classy-theme .loading-spinner {
+            position: absolute;
+            right: 24px;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(212, 175, 55, 0.2);
+            border-top-color: #d4af37;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            animation: spin 1s linear infinite;
+            z-index: 2;
+        }
+
+        /* Classy Loading State */
+        .classy-theme .action-btn[data-loading="true"] .loading-spinner {
+            opacity: 1;
+        }
+
+        .classy-theme .action-btn[data-loading="true"] {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(245, 242, 236, 0.9));
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .classy-theme .action-btn[data-loading="true"] .btn-text {
+            position: relative;
+        }
+
+        .classy-theme .action-btn[data-loading="true"] .btn-text::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            animation: loading-line 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loading-line {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Classy Video Placeholder */
+        .classy-theme .video-section {
+            margin: 25px 0;
+        }
+
+        .classy-theme .video-placeholder {
+            background: linear-gradient(135deg, #f9f7f3, #f5f1e9);
+            border-radius: 16px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #b8941f;
+            box-shadow: 
+                0 5px 20px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .classy-theme .video-placeholder i {
+            font-size: 48px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.1));
+        }
+
+        .classy-theme .video-placeholder p {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        /* Classy Contact Section */
+        .classy-theme .contact-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .classy-theme .contact-text {
+            color: #7a6a5c;
+            font-size: 15px;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .classy-theme .cta-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 5px 20px rgba(212, 175, 55, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .classy-theme .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(212, 175, 55, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .classy-theme .cta-btn:active {
+            transform: translateY(0);
+        }
+
+        .classy-theme .hint {
+            font-size: 13px;
+            color: #a99b8a;
+            margin-top: 15px;
+        }
+
+        /* ============================================
+           SHARED ANIMATIONS & UTILITIES
+           ============================================ */
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Instructions */
+        .instructions {
+            max-width: 420px;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+            color: #666;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="margin-bottom: 20px; color: #2c3e50;">Shmo Card - Animated Themes</h1>
+    
+    <!-- Theme Selector -->
+    <div class="theme-selector">
+        <button class="theme-btn active" data-theme="minimal">Minimal / Elegant</button>
+        <button class="theme-btn" data-theme="futuristic">Futuristic / Neon</button>
+        <button class="theme-btn" data-theme="classy">Classy / Premium</button>
+    </div>
+    
+    <!-- Card Container -->
+    <div class="card-container">
+        
+        <!-- THEME 1: MINIMAL / ELEGANT -->
+        <div class="theme minimal-theme active" id="minimal">
+            <!-- Profile Section -->
+            <header class="profile-section">
+                <div class="avatar-container">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Profile" class="avatar">
+                    <div class="avatar-border"></div>
+                </div>
+                <h1 class="display-name">Alex Morgan</h1>
+                <p class="bio">Digital Creator & UI Designer<br>Turning ideas into beautiful experiences</p>
+            </header>
+
+            <!-- Social Icons -->
+            <div class="social-row">
+                <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-icon" aria-label="Dribbble"><i class="fab fa-dribbble"></i></a>
+                <a href="#" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            </div>
+
+            <!-- Main Button List -->
+            <main class="button-container">
+                <div class="button-list">
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-briefcase"></i></span>
+                        <span class="btn-text">View My Portfolio</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-calendar-alt"></i></span>
+                        <span class="btn-text">Book a Consultation</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-file-download"></i></span>
+                        <span class="btn-text">Download Resume</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-envelope"></i></span>
+                        <span class="btn-text">Contact Me</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-video"></i></span>
+                        <span class="btn-text">Watch My Showreel</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                </div>
+            </main>
+
+            <!-- Video Placeholder -->
+            <section class="video-section">
+                <div class="video-placeholder">
+                    <i class="fas fa-play-circle"></i>
+                    <p>Latest Project Showcase</p>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <footer class="contact-section">
+                <p class="contact-text">Let's create something amazing together</p>
+                <div class="contact-cta">
+                    <button class="cta-btn trigger-loading">Try Loading State</button>
+                    <p class="hint">Click any button or use the toggle above to see loading animations</p>
+                </div>
+            </footer>
+        </div>
+        
+        <!-- THEME 2: FUTURISTIC / NEON -->
+        <div class="theme futuristic-theme" id="futuristic">
+            <!-- Profile Section -->
+            <header class="profile-section">
+                <div class="avatar-container">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Profile" class="avatar">
+                    <div class="avatar-border"></div>
+                </div>
+                <h1 class="display-name">Kai Nova</h1>
+                <p class="bio">Cyberpunk Designer & Futurist<br>Building tomorrow's interfaces today</p>
+            </header>
+
+            <!-- Social Icons -->
+            <div class="social-row">
+                <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-icon" aria-label="Codepen"><i class="fab fa-codepen"></i></a>
+            </div>
+
+            <!-- Main Button List -->
+            <main class="button-container">
+                <div class="button-list">
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-rocket"></i></span>
+                        <span class="btn-text">Explore My Projects</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-bolt"></i></span>
+                        <span class="btn-text">Quick Connect</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-code"></i></span>
+                        <span class="btn-text">View Source Code</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-user-astronaut"></i></span>
+                        <span class="btn-text">Join Community</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-cube"></i></span>
+                        <span class="btn-text">AR Experience</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                </div>
+            </main>
+
+            <!-- Video Placeholder -->
+            <section class="video-section">
+                <div class="video-placeholder">
+                    <i class="fas fa-play-circle"></i>
+                    <p>Neon Grid Demo Reel</p>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <footer class="contact-section">
+                <p class="contact-text">Ready to build the future?</p>
+                <div class="contact-cta">
+                    <button class="cta-btn trigger-loading">Activate Loading</button>
+                    <p class="hint">Click any button or use the toggle above to see loading animations</p>
+                </div>
+            </footer>
+        </div>
+        
+        <!-- THEME 3: CLASSY / PREMIUM -->
+        <div class="theme classy-theme" id="classy">
+            <!-- Profile Section -->
+            <header class="profile-section">
+                <div class="avatar-container">
+                    <img src="https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Profile" class="avatar">
+                    <div class="avatar-border"></div>
+                </div>
+                <h1 class="display-name">James Sterling</h1>
+                <p class="bio">Creative Director & Brand Strategist<br>Crafting premium digital experiences</p>
+            </header>
+
+            <!-- Social Icons -->
+            <div class="social-row">
+                <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-icon" aria-label="Behance"><i class="fab fa-behance"></i></a>
+                <a href="#" class="social-icon" aria-label="Medium"><i class="fab fa-medium"></i></a>
+            </div>
+
+            <!-- Main Button List -->
+            <main class="button-container">
+                <div class="button-list">
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-gem"></i></span>
+                        <span class="btn-text">Premium Portfolio</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-handshake"></i></span>
+                        <span class="btn-text">Executive Consultation</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-book-open"></i></span>
+                        <span class="btn-text">Case Studies</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-headset"></i></span>
+                        <span class="btn-text">VIP Support</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                    
+                    <a href="#" class="action-btn" data-loading="false">
+                        <span class="btn-icon"><i class="fas fa-award"></i></span>
+                        <span class="btn-text">Awards & Recognition</span>
+                        <span class="btn-hover-effect"></span>
+                        <span class="loading-spinner"></span>
+                    </a>
+                </div>
+            </main>
+
+            <!-- Video Placeholder -->
+            <section class="video-section">
+                <div class="video-placeholder">
+                    <i class="fas fa-play-circle"></i>
+                    <p>Brand Showcase Reel</p>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <footer class="contact-section">
+                <p class="contact-text">Excellence in every detail</p>
+                <div class="contact-cta">
+                    <button class="cta-btn trigger-loading">Simulate Loading</button>
+                    <p class="hint">Click any button or use the toggle above to see loading animations</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    
+    <!-- Instructions -->
+    <div class="instructions">
+        <h3>How to Use This Demo:</h3>
+        <ul>
+            <li><strong>Switch Themes:</strong> Use the buttons at the top to toggle between Minimal, Futuristic, and Classy themes</li>
+            <li><strong>Button Hover Effects:</strong> Hover over any button to see scale, shadow, and background animations</li>
+            <li><strong>Click Feedback:</strong> Click any button to see the press-down effect</li>
+            <li><strong>Loading States:</strong> Click "Try Loading State" button or any action button to trigger loading animations</li>
+            <li><strong>Social Icons:</strong> Hover over social icons for lift and glow effects</li>
+            <li><strong>Profile Image:</strong> Hover over the profile image for a subtle scale effect</li>
+        </ul>
+    </div>
+
+    <!-- JavaScript for Theme Switching and Loading States -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme Switching
+            const themeButtons = document.querySelectorAll('.theme-btn');
+            const themes = document.querySelectorAll('.theme');
+            
+            themeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const theme = this.getAttribute('data-theme');
+                    
+                    // Update active button
+                    themeButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected theme
+                    themes.forEach(themeEl => {
+                        themeEl.classList.remove('active');
+                        if (themeEl.id === theme) {
+                            setTimeout(() => {
+                                themeEl.classList.add('active');
+                            }, 10);
+                        }
+                    });
+                });
+            });
+            
+            // Loading State Functionality
+            const triggerButtons = document.querySelectorAll('.trigger-loading');
+            const actionButtons = document.querySelectorAll('.action-btn');
+            
+            // Add click handlers to all action buttons
+            actionButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // Only trigger loading if not already loading
+                    if (this.getAttribute('data-loading') === 'false') {
+                        e.preventDefault();
+                        this.setAttribute('data-loading', 'true');
+                        
+                        // Simulate async action completion after 2 seconds
+                        setTimeout(() => {
+                            this.setAttribute('data-loading', 'false');
+                        }, 2000);
+                    }
+                });
+            });
+            
+            // Trigger loading on all buttons in current theme
+            triggerButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const currentTheme = document.querySelector('.theme.active');
+                    const currentActionButtons = currentTheme.querySelectorAll('.action-btn');
+                    
+                    currentActionButtons.forEach(btn => {
+                        if (btn.getAttribute('data-loading') === 'false') {
+                            btn.setAttribute('data-loading', 'true');
+                            
+                            setTimeout(() => {
+                                btn.setAttribute('data-loading', 'false');
+                            }, 2000);
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

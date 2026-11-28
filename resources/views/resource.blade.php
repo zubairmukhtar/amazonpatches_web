@@ -1,0 +1,80 @@
+@extends('layouts.master')
+@section('header')
+    @parent
+@endsection
+<style>
+    a.text-blue-500 {
+        color: black;
+        /* Set the link color to black */
+        text-decoration: none;
+        /* Remove underline by default */
+    }
+
+    a.text-blue-500:hover {
+        color: red;
+        /* Change the color to red on hover */
+        text-decoration: underline;
+        /* Optional: Add underline on hover */
+    }
+</style>
+@section('content')
+    <!-- Features Section -->
+    <section class="bg-gray-100 py-2">
+        <div class="container mx-auto grid grid-cols-2 md:grid-cols-4 gap-2 text-center px-4 text-xs md:text-sm">
+            <div>Good price</div>
+            <div>No minimums</div>
+            <div>Fastest delivery</div>
+            <div>Guaranteed Quality</div>
+        </div>
+    </section>
+    <!-- Hero Section -->
+    <header class="bg-black text-white py-16">
+        <div class="container mx-auto flex flex-col lg:flex-row items-center lg:items-center">
+            <div class="lg:w-1/3  ">
+                <h1 class="text-5xl font-bold">Lorem Ipsum Lorem Ipsum
+
+                </h1>
+                <p class="mt-4 text-lg ">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                    Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a
+                    galley of type and scrambled it to make a type specimen book.
+                </p>
+            </div>
+            <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
+                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                    class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
+            </div>
+        </div>
+    </header>
+
+    <section class="py-16">
+        <div class="container mx-auto grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @foreach ($resource as $item)
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <!-- Image Section -->
+                    <img src="{{ env('MEDIA_FETCH_URL') . $item->image }}" alt="{{ $item->heading }}"
+                        class="w-full h-32 object-cover mb-4">
+
+                    <!-- Heading -->
+                    <h3 class="text-xl font-bold mb-2">
+                        <a href="{{ route('resource.detail', ['id' => $item->id]) }}" class="hover:underline">
+                            {{ $item->heading }}
+                        </a>
+                    </h3>
+
+                    <!-- Media Categories -->
+                    <div class="text-sm text-gray-600">
+                        @foreach ($item->resource_media as $media)
+                            <p>
+                                <a href="{{ route('resource.detail', ['id' => $item->id]) }}"
+                                    class="text-blue-500 hover:underline">
+                                    {{ $media->category->name }}
+                                </a>
+                            </p>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+    @include('partials.model')
+@endsection
