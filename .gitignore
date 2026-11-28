@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/storage/app/public/
+/bootstrap/cache/*.php
+/yourawah_amazonpateches_web.sql
+/assets/error_log
+/public/error_log
+/storage/logs/*.log
+*.sql
