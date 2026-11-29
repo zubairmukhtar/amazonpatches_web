@@ -25,7 +25,7 @@
 
             </div>
             <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
             </div>
         </div>
@@ -63,7 +63,7 @@
     <section class="bg-gray-50 py-16">
         <div class="container mx-auto flex flex-col md:flex-row items-center">
             <div class="md:w-1/2 p-4">
-                <img src="https://via.placeholder.com/400" alt="Contact Image" class="rounded-lg shadow-md">
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="rounded-lg shadow-md">
             </div>
             <div class="md:w-1/2 p-4">
                 <h2 class="text-2xl font-bold mb-4">Leave a Message</h2>

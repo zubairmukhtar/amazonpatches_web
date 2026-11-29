@@ -4,7 +4,7 @@
        <div class="container mx-auto flex flex-col md:flex-row justify-between space-y-6 md:space-y-0 px-4">
            <!-- Logo and Social Links -->
            <div class="flex flex-col items-center md:items-start">
-            <img src="{{ env('MEDIA_FETCH_URL'). getSettings('site_logo') }}" alt="Patches Co." class="h-10 md:h-12">
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="h-10 md:h-12">
                <div class="flex space-x-4 mt-4">
                    <a target="_blank" href="{{getSettings('social_facebook')}}" class="text-gray-400 hover:text-white">
                        <i class="fab fa-facebook-f"></i>
@@ -94,22 +94,41 @@
         const signInBtn = document.getElementById('signInBtn');
         const signInModal = document.getElementById('signInModal');
         const closeSignInModal = document.getElementById('closeSignInModal');
+        const signInEmail = document.getElementById('sign-in-email');
 
-        signInBtn.addEventListener('click', () => {
-            signInModal.classList.remove('hidden');
-        });
-
-        closeSignInModal.addEventListener('click', () => {
-            signInModal.classList.add('hidden');
-        });
-
-        // Close the modal when clicking outside of the modal content
-        window.addEventListener('click', (e) => {
-            if (e.target === signInModal) {
+        if (signInModal) {
+            const closeSignInDialog = () => {
                 signInModal.classList.add('hidden');
-            }
-        });
+                signInModal.setAttribute('aria-hidden', 'true');
+                signInBtn?.setAttribute('aria-expanded', 'false');
+                signInBtn?.focus();
+            };
 
+            signInBtn?.addEventListener('click', () => {
+                signInModal.classList.remove('hidden');
+                signInModal.setAttribute('aria-hidden', 'false');
+                signInBtn.setAttribute('aria-expanded', 'true');
+                signInEmail?.focus();
+            });
+
+            closeSignInModal?.addEventListener('click', closeSignInDialog);
+
+            window.addEventListener('click', (event) => {
+                if (event.target === signInModal) {
+                    closeSignInDialog();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !signInModal.classList.contains('hidden')) {
+                    closeSignInDialog();
+                }
+            });
+
+            if (!signInModal.classList.contains('hidden')) {
+                signInEmail?.focus();
+            }
+        }
 
 </script>
 

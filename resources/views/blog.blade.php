@@ -26,7 +26,7 @@
 
         </div>
         <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-            <img src="https://images.ctfassets.net/ihx0a8chifpc/37SPg1N7dGiotuYoIYCWXk/611e638af077126bd6964ff53d12675b/dynamic-dummy-image-generator-1280x720.png?w=1920&q=60&fm=webp" alt="Emblems"
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                 class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
         </div>
     </div>
@@ -38,7 +38,7 @@
 
         @foreach($blogs as $blog)
         <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-            <img src="{{ env('MEDIA_FETCH_URL') . $blog->featured_image }}" alt="Custom Hat Patches" class="w-full h-48 object-cover">
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="w-full h-48 object-cover">
             <div class="p-6">
                 <h3 class="text-lg font-bold text-gray-800">{{$blog->heading}}</h3>
                 <p class="text-sm text-gray-500 mb-2">July 23, 2024</p>

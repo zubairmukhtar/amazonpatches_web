@@ -27,7 +27,7 @@
 
             </div>
             <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
             </div>
         </div>
@@ -36,7 +36,7 @@
     <section class="container mx-auto mt-10 grid grid-cols-1 lg:grid-cols-2 gap-20">
         <!-- Product Image -->
         <div class="w-full flex justify-center items-center">
-            <img src="https://via.placeholder.com/500x300" alt="Sample Box" class="rounded-lg shadow-lg">
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="rounded-lg shadow-lg">
         </div>
         <!-- Order Form -->
         <!-- Order Form -->
@@ -88,52 +88,52 @@
         <!-- Image Carousel -->
         <div id="carousel" class="flex space-x-4 overflow-x-auto scrollbar-hide scroll-smooth w-full">
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="PVC Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Leather Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
 
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
             <div class="flex-shrink-0">
-                <img src="https://via.placeholder.com/150" alt="Woven Patch"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="w-32 h-32 object-cover rounded-lg shadow-lg">
             </div>
 

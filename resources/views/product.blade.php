@@ -23,7 +23,7 @@
 
             </div>
             <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
             </div>
         </div>
@@ -39,7 +39,7 @@
                 @foreach ($products as $product)
                     <div
                         class="bg-white p-6 rounded-lg shadow-lg text-center transform transition duration-300 hover:bg-gray-100 hover:shadow-xl hover:scale-105">
-                        <img src="{{ env('MEDIA_FETCH_URL') . $product->icon }}" alt="Embroidered Patch"
+                        <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                             class="mx-auto mb-4">
                         <h3 class="text-xl font-semibold mb-2">{{ $product->name ?? null }}</h3>
                         <p class="text-md text-gray-500 mb-4">{{ $product->text ?? null }}</p>
@@ -58,22 +58,22 @@
             <h2 class="text-4xl font-bold mb-8">Order Process</h2>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div>
-                    <img src="https://cms.amazonpatches.com/uploads/images//qDo02RF6WvyuJz50VItMpl9ZFC7nl77ysspr1JAL.png" alt="Step 1" class="mx-auto">
+                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="mx-auto">
                     <h3 class="mt-4 text-xl font-semibold">Submit Your Design</h3>
                     <p class="mt-2">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
                 </div>
                 <div>
-                    <img src="https://cms.amazonpatches.com/uploads/images//qDo02RF6WvyuJz50VItMpl9ZFC7nl77ysspr1JAL.png" alt="Step 2" class="mx-auto">
+                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="mx-auto">
                     <h3 class="mt-4 text-xl font-semibold">Approve Your Proof</h3>
                     <p class="mt-2">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
                 </div>
                 <div>
-                    <img src="https://cms.amazonpatches.com/uploads/images//qDo02RF6WvyuJz50VItMpl9ZFC7nl77ysspr1JAL.png" alt="Step 3" class="mx-auto">
+                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="mx-auto">
                     <h3 class="mt-4 text-xl font-semibold">Production</h3>
                     <p class="mt-2">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
                 </div>
                 <div>
-                    <img src="https://cms.amazonpatches.com/uploads/images//qDo02RF6WvyuJz50VItMpl9ZFC7nl77ysspr1JAL.png" alt="Step 4" class="mx-auto">
+                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="mx-auto">
                     <h3 class="mt-4 text-xl font-semibold">Unbox and Enjoy</h3>
                     <p class="mt-2">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
                 </div>

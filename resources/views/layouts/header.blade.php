@@ -18,7 +18,7 @@
     <div class="container mx-auto flex justify-between items-center">
         <!-- Logo -->
         <a href="#">
-            <img src="{{ env('MEDIA_FETCH_URL'). getSettings('site_logo') }}" alt="Patches Co." class="h-10 md:h-12">
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="h-10 md:h-12">
         </a>
 
         <!-- Hamburger Menu Button for Mobile -->
@@ -88,10 +88,10 @@
                     </div>
                 </div>
             @else
-                 <a href="#" id="signInBtn" class="flex items-center space-x-2 hover:text-gray-400">
+                 <button type="button" id="signInBtn" aria-haspopup="dialog" aria-controls="signInModal" aria-expanded="false" class="flex items-center space-x-2 hover:text-gray-400">
                 <i class="fas fa-user"></i>
                 <span>Sign in</span>
-            </a>
+            </button>
             @endif
 
             <a href="#" class="getQuoteBtn bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-md">
