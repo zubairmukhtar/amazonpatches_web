@@ -118,30 +118,52 @@
     @include('partials.faqs')
 
     @if(count($galleries) > 0)
-        <section id=" gallery" class=" py-6">
-            <div class="container mx-auto">
-                <h2 class="text-4xl font-bold text-center mb-10">Inspiration Gallery</h2>
-                <div class="relative">
-                    <!-- Carousel container -->
-                    <div class="overflow-hidden relative"> <!-- Adjust height for 400px -->
-                        <div id="carouselItems" class="flex transition-transform duration-500">
-                            @foreach ($galleries as $gallery)
-                                <div class="w-1/4 flex-shrink-0 p-2">
-                                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
-                                        class="w-full h-full object-cover mx-auto">
-                                </div>
-                            @endforeach
-                        </div>
+        <section id="inspiration-gallery" class="bg-slate-50 px-4 py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl">
+                <div class="mb-8 flex flex-col items-center gap-6 text-center sm:mb-10">
+                    <div class="mx-auto max-w-2xl">
+                        <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-red-600">Made to inspire</p>
+                        <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                            Inspiration Gallery
+                        </h2>
+                        <p class="mx-auto mt-3 max-w-xl text-base leading-7 text-slate-600">
+                            Discover ideas for your next custom patch.
+                        </p>
                     </div>
-                    <!-- Carousel Controls -->
-                    <button id="prevBtn" class="absolute top-[42%] -translate-y-1/2 left-4 text-white  bg-opacity-50  p-3">
-                        &#10094;
-                    </button>
-                    <button id="nextBtn"
-                        class="absolute top-[42%] -translate-y-1/2 right-4 text-white   bg-opacity-50  p-3">
-                        &#10095;
-                    </button>
+                    @if (count($galleries) > 1)
+                        <div class="flex self-end justify-end gap-3">
+                            <button type="button" class="gallery-prev flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                                aria-label="Previous gallery images">
+                                <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7"></path>
+                                </svg>
+                            </button>
+                            <button type="button" class="gallery-next flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                                aria-label="Next gallery images">
+                                <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    @endif
                 </div>
+
+                <div class="swiper gallery-swiper overflow-hidden">
+                    <div class="swiper-wrapper">
+                        @foreach ($galleries as $gallery)
+                            <div class="swiper-slide h-auto">
+                                <figure class="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-lg">
+                                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
+                                        class="h-64 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-72">
+                                </figure>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                @if (count($galleries) > 1)
+                    <div class="gallery-pagination mt-6 text-center text-sm font-medium text-slate-500" aria-live="polite"></div>
+                @endif
             </div>
         </section>
     @endif
