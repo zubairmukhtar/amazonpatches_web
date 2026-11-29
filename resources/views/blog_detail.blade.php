@@ -11,7 +11,7 @@
             <h1 class="text-4xl font-bold text-gray-900 mb-4">{{ $detail->heading }}</h1>
 
             <!-- Featured Image -->
-            <img src="{{ env('MEDIA_FETCH_URL') . $detail->featured_image }}" alt="Featured Image" class="w-full  mb-4">
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="w-full  mb-4">
 
             <!-- detail Content -->
             <div class="text-lg text-gray-700 space-y-4">

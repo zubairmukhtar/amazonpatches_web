@@ -98,50 +98,60 @@
     </div>
 </div>
 <!-- Sign-in Modal -->
-<div id="signInModal" class="  fixed inset-0 z-50 hidden bg-gray-900 bg-opacity-50 dark:bg-gray-800">
-    <div
-        class="fixed left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black p-8 rounded shadow-lg w-full max-w-md dark:bg-gray-800 ">
+<div id="signInModal"
+    class="fixed inset-0 z-50 flex {{ $errors->has('email') || session('error') ? '' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="{{ $errors->has('email') || session('error') ? 'false' : 'true' }}"
+    aria-labelledby="signInTitle"
+    aria-describedby="signInDescription">
+    <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+        <button id="closeSignInModal" type="button" aria-label="Close sign-in dialog"
+            class="absolute right-4 top-4 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+            <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12"></path>
+            </svg>
+        </button>
 
-        <!-- Centered logo and close button -->
-        <div class="flex justify-center items-center mb-6">
-            <img src="{{ env('MEDIA_FETCH_URL'). getSettings('site_logo') }}" alt="Patches Co." class="h-10 md:h-12">
+        <div class="mb-8 text-center">
+            <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M16 11V7a4 4 0 0 0-8 0v4m-1 0h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"></path>
+                </svg>
+            </div>
+            <h2 id="signInTitle" class="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h2>
+            <p id="signInDescription" class="mt-2 text-sm text-slate-500">Sign in to continue to your account.</p>
         </div>
 
-        <button id="closeSignInModal"
-            class="absolute top-4 right-4 text-gray-600 hover:text-gray-900 text-2xl dark:text-gray-300">&times;</button>
-
-        <form action="{{ route('login') }}" method="POST">
+        <form action="{{ route('login') }}" method="POST" class="space-y-5">
             @csrf
-            <div class="mb-4">
-                <label for="email" class="block text-md mb-2 text-white">Email:</label>
-                <input type="email" id="email" name="email"
-                    class="w-full p-2 border rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:border-gray-500 dark:focus:border-gray-400"
-                    required>
+            <div>
+                <label for="sign-in-email" class="mb-2 block text-sm font-medium text-slate-700">Email address</label>
+                <input type="email" id="sign-in-email" name="email" value="{{ old('email') }}"
+                    autocomplete="username" required
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                @error('email')
+                    <p class="mt-2 text-sm text-red-600" role="alert">{{ $message }}</p>
+                @enderror
             </div>
-            <div class="mb-4">
-                <label for="password" class="block text-md mb-2 text-white">Password:</label>
-                <input type="password" id="password" name="password"
-                    class="w-full p-2 border rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:border-gray-500 dark:focus:border-gray-400"
-                    required>
+            <div>
+                <label for="sign-in-password" class="mb-2 block text-sm font-medium text-slate-700">Password</label>
+                <input type="password" id="sign-in-password" name="password" autocomplete="current-password" required
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20">
             </div>
-            <!-- Display email error message -->
-            @error('email')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-            @enderror
+
+            @if (session('error'))
+                <p class="text-sm text-red-600" role="alert">{{ session('error') }}</p>
+            @endif
+
             <button type="submit"
-                class="w-full block bg-orange-500 mt-3 text-white py-2 px-4 rounded hover:bg-orange-600 text-center">
+                class="w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                 Sign in
             </button>
-
-            <!-- Display general error message -->
-            @if (session('error'))
-                <p class="text-red-500 text-sm mt-4">{{ session('error') }}</p>
-            @endif
         </form>
 
-        <p class="mt-4 text-md text-gray-500 dark:text-gray-400">
-            <a href="#" class="text-blue-600 hover:underline dark:text-blue-400">Forget Password</a>
-        </p>
+        <p class="mt-6 text-center text-xs text-slate-500">Your account information is protected.</p>
     </div>
 </div>
 <script>

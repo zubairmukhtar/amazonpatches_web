@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Image placeholder</title>
+  <rect width="640" height="480" fill="#f3f4f6"/>
+  <rect x="1" y="1" width="638" height="478" fill="none" stroke="#d1d5db" stroke-width="2"/>
+  <g fill="none" stroke="#9ca3af" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+    <rect x="232" y="133" width="176" height="140" rx="12"/>
+    <circle cx="284" cy="177" r="13"/>
+    <path d="m244 250 49-48 38 36 27-25 38 37"/>
+  </g>
+  <text x="320" y="330" fill="#6b7280" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">Image placeholder</text>
+</svg>

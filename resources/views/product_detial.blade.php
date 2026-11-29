@@ -27,7 +27,7 @@
                 </div>
                 <div class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
                     @if ($cms->icon)
-                        <img src="{{ env('MEDIA_FETCH_URL') . $cms->icon }}" alt="Emblems" class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
+                        <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
                     @endif
                 </div>
             </div>
@@ -45,7 +45,7 @@
                             class="bg-white p-6 rounded-lg shadow-lg text-center transform transition duration-300 hover:bg-gray-100 hover:shadow-xl hover:scale-105">
                             <div class="relative">
 
-                                <img src="{{ env('MEDIA_FETCH_URL') . $product->icon }}" alt="Embroidered Patch" class="mx-auto mb-4">
+                                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="mx-auto mb-4">
                                 <!-- Sale Tag -->
                                 {{-- <span
                             class="absolute top-0 right-0 bg-red-500 text-white text-xs px-2 py-1 rounded-bl-lg">SALE</span> --}}
@@ -84,7 +84,7 @@
                 @foreach ($productBackingBorders as $productBackingBorder)
                     @if ($productBackingBorder->type == 1)
                         <div class="bg-white p-6 rounded-lg shadow-md">
-                            <img src="https://via.placeholder.com/150" alt="Backing Option"
+                            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                                 class="mx-auto mb-4 rounded-full">
                             <h3 class="text-xl font-semibold mb-2">{{ $productBackingBorder->name ?? null }}</h3>
                             <p class="text-md text-gray-500">{!! $productBackingBorder->text !!}</p>
@@ -99,7 +99,7 @@
                 @foreach ($productBackingBorders as $productBackingBorder)
                     @if ($productBackingBorder->type == 2)
                         <div class="bg-white p-6 rounded-lg shadow-md">
-                            <img src="https://via.placeholder.com/150" alt="Border Option"
+                            <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                                 class="mx-auto mb-4 rounded-full">
                             <h3 class="text-xl font-semibold mb-2">{{ $productBackingBorder->name ?? null }}</h3>
                             <p class="text-md text-gray-500">{!! $productBackingBorder->text !!}</p>

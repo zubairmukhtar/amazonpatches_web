@@ -25,7 +25,7 @@
 
             </div>
             <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
             </div>
         </div>
@@ -36,7 +36,7 @@
         <div class="flex flex-col md:flex-row gap-8 items-center">
             <!-- Image -->
             <div class="w-full md:w-1/2">
-                <img src="https://via.placeholder.com/600x400" alt="Custom Patches" class="rounded-lg shadow-lg">
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="rounded-lg shadow-lg">
             </div>
 
             <!-- About Text -->
@@ -84,7 +84,7 @@
 
             <!-- Vision Image -->
             <div class="w-full md:w-1/2">
-                <img src="https://via.placeholder.com/600x400" alt="Our Vision" class="rounded-lg shadow-lg">
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image" class="rounded-lg shadow-lg">
             </div>
         </div>
     </section>

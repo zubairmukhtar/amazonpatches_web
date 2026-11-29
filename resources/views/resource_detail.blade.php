@@ -25,7 +25,7 @@
 
             </div>
             <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
             </div>
         </div>
@@ -68,8 +68,8 @@
                             @elseif ($media->type === 'image')
                                 <!-- Display Image -->
                                 <img
-                                    src="{{ env('RESOURCE_URL') . $media->icon }}"
-                                    alt="{{ $media->category->name }}"
+                                    src="{{ asset('images/placeholder.svg') }}"
+                                    alt="Placeholder image"
                                     class="w-full h-auto rounded-lg">
                             @else
                                 <p class="text-gray-500">No content available for this category.</p>

@@ -40,7 +40,7 @@
                 </p>
             </div>
             <div class="lg:w-2/3 mt-9 lg:mt-0 lg:text-right">
-                <img src="https://via.placeholder.com/500x300" alt="Emblems"
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                     class="mx-auto lg:ml-auto w-full h-auto lg:max-w-2xl">
             </div>
         </div>
@@ -51,7 +51,7 @@
             @foreach ($resource as $item)
                 <div class="bg-white p-6 rounded-lg shadow-lg">
                     <!-- Image Section -->
-                    <img src="{{ env('MEDIA_FETCH_URL') . $item->image }}" alt="{{ $item->heading }}"
+                    <img src="{{ asset('images/placeholder.svg') }}" alt="Placeholder image"
                         class="w-full h-32 object-cover mb-4">
 
                     <!-- Heading -->
