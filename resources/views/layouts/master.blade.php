@@ -30,10 +30,62 @@
             --tw-bg-opacity: 1;
             background-color: rgb(17 24 39 / 0%) !important;
         }
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.97);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 200ms ease, visibility 200ms ease;
+        }
+        .page-loader.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .page-loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .page-loader-spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #dc2626;
+            border-radius: 50%;
+            animation: page-loader-spin 800ms linear infinite;
+        }
+        .page-loader-label {
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+        @keyframes page-loader-spin {
+            to { transform: rotate(360deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .page-loader,
+            .page-loader-spinner {
+                transition: none;
+                animation: none;
+            }
+        }
     </style>
 </head>
 
 <body class="font-sans bg-white">
+    <div id="page-loader" class="page-loader" role="status" aria-live="polite">
+        <div class="page-loader-content">
+            <span class="page-loader-spinner" aria-hidden="true"></span>
+            <span class="page-loader-label">Loading your experience</span>
+        </div>
+    </div>
     @section('header')
         @include('layouts.header')
     @show
@@ -55,6 +107,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+
+<script>
+    const pageLoader = document.getElementById('page-loader');
+    const hidePageLoader = () => pageLoader?.classList.add('is-hidden');
+
+    if (document.readyState === 'complete') {
+        hidePageLoader();
+    } else {
+        window.addEventListener('load', hidePageLoader, { once: true });
+        window.setTimeout(hidePageLoader, 8000);
+    }
+</script>
 
 <script>
         document.addEventListener('DOMContentLoaded', function () {
