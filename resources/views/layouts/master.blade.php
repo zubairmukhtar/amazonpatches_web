@@ -226,6 +226,33 @@
                 prevEl: '.swiper-button-prev',
             },
         });
+
+        const gallerySwiperElement = document.querySelector('.gallery-swiper');
+        if (gallerySwiperElement && gallerySwiperElement.querySelectorAll('.swiper-slide').length > 1) {
+            new Swiper(gallerySwiperElement, {
+                slidesPerView: 1.1,
+                spaceBetween: 16,
+                watchOverflow: true,
+                navigation: {
+                    nextEl: '.gallery-next',
+                    prevEl: '.gallery-prev',
+                },
+                pagination: {
+                    el: '.gallery-pagination',
+                    type: 'fraction',
+                },
+                breakpoints: {
+                    640: {
+                        slidesPerView: 2,
+                        spaceBetween: 20,
+                    },
+                    1024: {
+                        slidesPerView: 3,
+                        spaceBetween: 24,
+                    },
+                },
+            });
+        }
     </script>
 
 </body>
