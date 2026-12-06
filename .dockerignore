@@ -1,0 +1,10 @@
+node_modules
+vendor
+.git
+.env*
+!.env.example
+public/hot
+storage/logs/*.log
+assets/error_log
+public/error_log
+*.sql

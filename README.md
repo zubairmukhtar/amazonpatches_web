@@ -1,5 +1,25 @@
 # amazonpatches_web
 
+## Run with Docker
+
+Requirements: Docker Engine and the Docker Compose plugin.
+
+```sh
+docker compose up --build
+```
+
+Open the app at [http://localhost:8080](http://localhost:8080). On first start,
+the container creates `.env` from `.env.example`, generates an application key,
+and installs Composer dependencies. It does not run migrations or import data
+automatically.
+
+- Run migrations for a fresh database: `docker compose exec app php artisan migrate`
+- phpMyAdmin: [http://localhost:8081](http://localhost:8081) (user `user`, password `user123`)
+- MailHog: [http://localhost:8025](http://localhost:8025)
+- Stop the services: `docker compose down` (database data is retained in a named volume)
+
+To remove the database volume as well, run `docker compose down -v`.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

@@ -79,7 +79,7 @@
         </div>
     </section>
     <!-- Order Process Section -->
-    <section id="order-process" class="bg-gray-100 py-16">
+    <section id="order-process" class="bg-white py-16">
         <div class="container mx-auto text-center">
             <h2 class="text-4xl font-bold mb-8">Order Process</h2>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -107,7 +107,7 @@
         </div>
     </section>
     <!-- About Us Section -->
-    <section id="about-us" class="py-16">
+    <section id="about-us" class="bg-gray-50 py-16">
         <div class="container mx-auto text-center">
             <h2 class="text-4xl font-bold mb-8">About Us</h2>
             <p class="text-lg mb-6">{{$cms->text ?? null}}</p>
@@ -115,10 +115,10 @@
         </div>
     </section>
     
-    @include('partials.faqs')
+    @include('partials.faqs', ['faqSectionBackground' => 'bg-white'])
 
     @if(count($galleries) > 0)
-        <section id="inspiration-gallery" class="bg-slate-50 px-4 py-16 sm:py-20">
+        <section id="inspiration-gallery" class="bg-gray-50 px-4 py-16 sm:py-20">
             <div class="mx-auto max-w-7xl">
                 <div class="mb-8 flex flex-col items-center gap-6 text-center sm:mb-10">
                     <div class="mx-auto max-w-2xl">

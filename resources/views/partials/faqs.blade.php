@@ -1,7 +1,7 @@
 @php($faqItems = faqs())
 
 @if ($faqItems->isNotEmpty())
-    <section id="faq" class="bg-slate-50 px-4 py-16 sm:py-20" aria-labelledby="faq-heading">
+    <section id="faq" class="{{ $faqSectionBackground ?? 'bg-slate-50' }} px-4 py-16 sm:py-20" aria-labelledby="faq-heading">
         <div class="mx-auto max-w-3xl">
             <div class="mb-10 text-center">
                 <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-red-600">Support</p>
