@@ -11,6 +11,7 @@ use App\Mail\OrderConfirmation;
 use App\Models\PatchSendToClient;
 use App\Models\PatchSendToDetail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 use Log;
 
 class OrderController extends Controller
@@ -31,8 +32,22 @@ class OrderController extends Controller
   
       public function patchesOrderStore(Request $request)
       {
-      
-      
+        $request->validate([
+            'g-recaptcha-response' => 'required',
+        ]);
+
+        $verification = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret' => config('recaptcha.secret_key'),
+            'response' => $request->input('g-recaptcha-response'),
+            'remoteip' => $request->ip(),
+        ]);
+
+        if (!$verification->ok() || !$verification->json('success')) {
+            return back()
+                ->withInput()
+                ->withErrors(['g-recaptcha-response' => 'Please complete the reCAPTCHA verification and try again.']);
+        }
+
         // Process Images
         $imagePaths = [];
         if ($request->hasFile('image')) {

@@ -9,6 +9,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
     <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <style>
         /* Ensure the submenu stays hidden until hovered */
@@ -25,10 +26,6 @@
         /* Show mobile menu when active */
         .menu-toggle.active .mobile-menu {
             display: block;
-        }
-        .bg-gray-900 {
-            --tw-bg-opacity: 1;
-            background-color: rgb(17 24 39 / 0%) !important;
         }
         .page-loader {
             position: fixed;

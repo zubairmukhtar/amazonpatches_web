@@ -99,18 +99,21 @@
     getQuoteBtns.forEach(button => {
         button.addEventListener('click', () => {
             sidebarModal.classList.remove('hidden');
+            sidebarModal.setAttribute('aria-hidden', 'false');
         });
     });
 
     // Close the modal
     closeSidebar.addEventListener('click', () => {
         sidebarModal.classList.add('hidden');
+        sidebarModal.setAttribute('aria-hidden', 'true');
     });
 
     // Close modal when clicking outside the form
     window.addEventListener('click', (e) => {
         if (e.target === sidebarModal) {
             sidebarModal.classList.add('hidden');
+            sidebarModal.setAttribute('aria-hidden', 'true');
         }
     });
 

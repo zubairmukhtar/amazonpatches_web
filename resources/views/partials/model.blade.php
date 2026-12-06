@@ -1,4 +1,5 @@
-<div  class="sidebarModal fixed inset-0 z-50 hidden bg-gray-900 bg-opacity-50">
+<div class="sidebarModal fixed inset-0 z-50 {{ $errors->has('g-recaptcha-response') ? '' : 'hidden' }} bg-slate-950/40 backdrop-blur-sm"
+    aria-hidden="{{ $errors->has('g-recaptcha-response') ? 'false' : 'true' }}">
     <div class="fixed left-0 top-0 bottom-0 w-full md:w-1/3 bg-gray-100 p-8 overflow-y-auto max-h-screen">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-semibold">Get Started</h2>
@@ -87,6 +88,14 @@
                 <!-- Preview Images (If needed) -->
                 <div id="imagePreviewContainer" class="mt-4 grid grid-cols-2 gap-4"></div>
             </div>
+
+            <!-- Google reCAPTCHA -->
+            <div class="mt-5">
+                <div class="g-recaptcha" data-sitekey="{{ config('recaptcha.site_key') }}"></div>
+            </div>
+            @error('g-recaptcha-response')
+                <p class="mt-2 text-sm text-red-600" role="alert">{{ $message }}</p>
+            @enderror
 
             <!-- Submit Button -->
             <div class="mt-6">
