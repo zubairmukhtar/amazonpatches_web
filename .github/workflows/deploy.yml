@@ -36,9 +36,6 @@ jobs:
             composer clear-cache
             composer install --prefer-dist --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
 
-            echo "Installing and building frontend"
-            npm ci
-            npm run build
 
             echo "Running migrations and Laravel caches"
             php artisan migrate --force
