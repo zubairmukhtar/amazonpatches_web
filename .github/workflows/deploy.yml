@@ -17,10 +17,16 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          timeout: 30s
+          command_timeout: 10m
           script: |
             set -e
+
             echo "Starting deploy"
+
             cd /var/www/amazonpatches_web
+            sudo chown -R "$USER":www-data /var/www/amazonpatches_web
 
             echo "Fetching code"
             git fetch origin main
@@ -39,7 +45,10 @@ jobs:
             php artisan route:cache
             php artisan view:cache
 
-            echo "Setting permissions and reloading Apache"
-            sudo chown -R www-data:www-data storage bootstrap/cache
-            sudo chmod -R 775 storage bootstrap/cache
+            echo "Setting permissions"
+            sudo chown -R "$USER":www-data storage bootstrap/cache
+            sudo find storage bootstrap/cache -type d -exec chmod 2775 {} \;
+            sudo find storage bootstrap/cache -type f -exec chmod 664 {} \;
+
+            echo "Reloading Apache"
             sudo systemctl reload apache2
