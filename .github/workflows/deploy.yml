@@ -31,7 +31,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
-            echo "Cleaning and installing Composer dependencies"
+            echo "Installing Composer dependencies"
             rm -rf vendor
             composer clear-cache
             composer install --prefer-dist --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
