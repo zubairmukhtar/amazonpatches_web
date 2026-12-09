@@ -10,15 +10,16 @@
 namespace PHPUnit\Framework\Constraint;
 
 use function count;
-use function is_array;
+use function is_countable;
 use function iterator_count;
 use function sprintf;
-use Countable;
 use EmptyIterator;
 use Generator;
 use Iterator;
 use IteratorAggregate;
 use PHPUnit\Framework\Exception;
+use PHPUnit\Framework\GeneratorNotSupportedException;
+use SebastianBergmann\RecursionContext\Context;
 use Traversable;
 
 /**
@@ -26,10 +27,7 @@ use Traversable;
  */
 class Count extends Constraint
 {
-    /**
-     * @var int
-     */
-    private $expectedCount;
+    private readonly int $expectedCount;
 
     public function __construct(int $expected)
     {
@@ -45,12 +43,23 @@ class Count extends Constraint
     }
 
     /**
+     * Returns the negated string representation of the constraint.
+     */
+    protected function negatedToString(): string
+    {
+        return sprintf(
+            'count does not match %d',
+            $this->expectedCount,
+        );
+    }
+
+    /**
      * Evaluates the constraint for parameter $other. Returns true if the
      * constraint is met, false otherwise.
      *
      * @throws Exception
      */
-    protected function matches($other): bool
+    protected function matches(mixed $other): bool
     {
         return $this->expectedCount === $this->getCountOf($other);
     }
@@ -58,9 +67,9 @@ class Count extends Constraint
     /**
      * @throws Exception
      */
-    protected function getCountOf($other): ?int
+    protected function getCountOf(mixed $other): ?int
     {
-        if ($other instanceof Countable || is_array($other)) {
+        if (is_countable($other)) {
             return count($other);
         }
 
@@ -69,7 +78,15 @@ class Count extends Constraint
         }
 
         if ($other instanceof Traversable) {
+            $context = new Context;
+
             while ($other instanceof IteratorAggregate) {
+                if ($context->contains($other) !== false) {
+                    throw new Exception('IteratorAggregate::getIterator() returned an object that was already seen');
+                }
+
+                $context->add($other);
+
                 try {
                     $other = $other->getIterator();
                 } catch (\Exception $e) {
@@ -84,11 +101,13 @@ class Count extends Constraint
             $iterator = $other;
 
             if ($iterator instanceof Generator) {
-                return $this->getCountOfGenerator($iterator);
+                throw new GeneratorNotSupportedException;
             }
 
             if (!$iterator instanceof Iterator) {
+                // @codeCoverageIgnoreStart
                 return iterator_count($iterator);
+                // @codeCoverageIgnoreEnd
             }
 
             $key   = $iterator->key();
@@ -111,30 +130,29 @@ class Count extends Constraint
     }
 
     /**
-     * Returns the total number of iterations from a generator.
-     * This will fully exhaust the generator.
-     */
-    protected function getCountOfGenerator(Generator $generator): int
-    {
-        for ($count = 0; $generator->valid(); $generator->next()) {
-            $count++;
-        }
-
-        return $count;
-    }
-
-    /**
      * Returns the description of the failure.
      *
      * The beginning of failure messages is "Failed asserting that" in most
      * cases. This method should return the second part of that sentence.
      *
-     * @param mixed $other evaluated value or object
+     * @throws Exception
      */
-    protected function failureDescription($other): string
+    protected function failureDescription(mixed $other): string
     {
         return sprintf(
             'actual size %d matches expected size %d',
+            (int) $this->getCountOf($other),
+            $this->expectedCount,
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    protected function negatedFailureDescription(mixed $other): string
+    {
+        return sprintf(
+            'actual size %d does not match expected size %d',
             (int) $this->getCountOf($other),
             $this->expectedCount,
         );

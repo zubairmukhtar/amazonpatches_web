@@ -9,24 +9,65 @@
  */
 namespace SebastianBergmann\CodeCoverage\StaticAnalysis;
 
+use function file_get_contents;
 use SebastianBergmann\CodeCoverage\Filter;
 
-final class CacheWarmer
+/**
+ * @internal This class is not covered by the backward compatibility promise for phpunit/php-code-coverage
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for phpunit/php-code-coverage
+ */
+final readonly class CacheWarmer
 {
-    public function warmCache(string $cacheDirectory, bool $useAnnotationsForIgnoringCode, bool $ignoreDeprecatedCode, Filter $filter): void
+    /**
+     * @param non-empty-string $cacheDirectory
+     *
+     * @return array{cacheHits: non-negative-int, cacheMisses: non-negative-int}
+     */
+    public function warmCache(string $cacheDirectory, bool $useAnnotationsForIgnoringCode, bool $ignoreDeprecatedCode, Filter $filter, ExecutableLinesClassifier $classifier = ExecutableLinesClassifier::Syntax): array
     {
-        $analyser = new CachingFileAnalyser(
+        $sourceAnalyser = new ParsingSourceAnalyser;
+        $bytecodeLines  = null;
+
+        if ($classifier === ExecutableLinesClassifier::Bytecode) {
+            $bytecodeLines  = new BytecodeLines;
+            $sourceAnalyser = new BytecodeSourceAnalyser($sourceAnalyser, $bytecodeLines);
+        }
+
+        $analyser = new CachingSourceAnalyser(
             $cacheDirectory,
-            new ParsingFileAnalyser(
+            $sourceAnalyser,
+            $classifier->cacheKey(),
+        );
+
+        $bytecodeLines?->expect(
+            $analyser->uncachedFiles(
+                $filter->files(),
                 $useAnnotationsForIgnoringCode,
-                $ignoreDeprecatedCode
+                $ignoreDeprecatedCode,
             ),
-            $useAnnotationsForIgnoringCode,
-            $ignoreDeprecatedCode,
         );
 
         foreach ($filter->files() as $file) {
-            $analyser->process($file);
+            $sourceCode = file_get_contents($file);
+
+            if ($sourceCode === false) {
+                // @codeCoverageIgnoreStart
+                continue;
+                // @codeCoverageIgnoreEnd
+            }
+
+            $analyser->analyse(
+                $file,
+                $sourceCode,
+                $useAnnotationsForIgnoringCode,
+                $ignoreDeprecatedCode,
+            );
         }
+
+        return [
+            'cacheHits'   => $analyser->cacheHits(),
+            'cacheMisses' => $analyser->cacheMisses(),
+        ];
     }
 }

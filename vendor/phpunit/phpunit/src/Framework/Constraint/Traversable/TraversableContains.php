@@ -10,33 +10,35 @@
 namespace PHPUnit\Framework\Constraint;
 
 use function is_array;
-
 use function sprintf;
-use SebastianBergmann\RecursionContext\InvalidArgumentException;
+use PHPUnit\Util\Exporter;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
  */
 abstract class TraversableContains extends Constraint
 {
-    /**
-     * @var mixed
-     */
-    private $value;
+    private readonly mixed $value;
 
-    public function __construct($value)
+    public function __construct(mixed $value)
     {
         $this->value = $value;
     }
 
     /**
      * Returns a string representation of the constraint.
-     *
-     * @throws InvalidArgumentException
      */
     public function toString(): string
     {
-        return 'contains ' . $this->exporter()->export($this->value);
+        return 'contains ' . Exporter::export($this->value);
+    }
+
+    /**
+     * Returns the negated string representation of the constraint.
+     */
+    protected function negatedToString(): string
+    {
+        return 'does not contain ' . Exporter::export($this->value);
     }
 
     /**
@@ -44,12 +46,8 @@ abstract class TraversableContains extends Constraint
      *
      * The beginning of failure messages is "Failed asserting that" in most
      * cases. This method should return the second part of that sentence.
-     *
-     * @param mixed $other evaluated value or object
-     *
-     * @throws InvalidArgumentException
      */
-    protected function failureDescription($other): string
+    protected function failureDescription(mixed $other): string
     {
         return sprintf(
             '%s %s',
@@ -58,7 +56,16 @@ abstract class TraversableContains extends Constraint
         );
     }
 
-    protected function value()
+    protected function negatedFailureDescription(mixed $other): string
+    {
+        return sprintf(
+            '%s %s',
+            is_array($other) ? 'an array' : 'a traversable',
+            $this->negatedToString(),
+        );
+    }
+
+    protected function value(): mixed
     {
         return $this->value;
     }

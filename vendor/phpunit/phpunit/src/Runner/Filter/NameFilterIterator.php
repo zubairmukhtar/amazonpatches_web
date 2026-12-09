@@ -10,53 +10,35 @@
 namespace PHPUnit\Runner\Filter;
 
 use function end;
-use function implode;
 use function preg_match;
-use function sprintf;
-use function str_replace;
-use Exception;
-use PHPUnit\Framework\ErrorTestCase;
+use PHPUnit\Framework\Test;
+use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\TestSuite;
-use PHPUnit\Framework\WarningTestCase;
-use PHPUnit\Util\RegularExpression;
-use PHPUnit\Util\Test;
 use RecursiveFilterIterator;
 use RecursiveIterator;
-use SebastianBergmann\RecursionContext\InvalidArgumentException;
 
 /**
+ * @extends RecursiveFilterIterator<int, Test, RecursiveIterator<int, Test>>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
+ *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
-final class NameFilterIterator extends RecursiveFilterIterator
+abstract class NameFilterIterator extends RecursiveFilterIterator
 {
-    /**
-     * @var string
-     */
-    private $filter;
+    private readonly CompiledNameFilter $filter;
 
     /**
-     * @var int
-     */
-    private $filterMin;
-
-    /**
-     * @var int
-     */
-    private $filterMax;
-
-    /**
-     * @throws Exception
+     * @param RecursiveIterator<int, Test> $iterator
+     * @param non-empty-string             $filter
      */
     public function __construct(RecursiveIterator $iterator, string $filter)
     {
         parent::__construct($iterator);
 
-        $this->setFilter($filter);
+        $this->filter = CompiledNameFilter::from($filter);
     }
 
-    /**
-     * @throws InvalidArgumentException
-     */
     public function accept(): bool
     {
         $test = $this->getInnerIterator()->current();
@@ -65,74 +47,21 @@ final class NameFilterIterator extends RecursiveFilterIterator
             return true;
         }
 
-        $tmp = Test::describe($test);
-
-        if ($test instanceof ErrorTestCase || $test instanceof WarningTestCase) {
-            $name = $test->getMessage();
-        } elseif ($tmp[0] !== '') {
-            $name = implode('::', $tmp);
-        } else {
-            $name = $tmp[1];
+        if (!$test instanceof TestCase) {
+            return false;
         }
 
-        $accepted = @preg_match($this->filter, $name, $matches);
+        $name = $test::class . '::' . $test->nameWithDataSet();
 
-        if ($accepted && isset($this->filterMax)) {
+        $accepted = @preg_match($this->filter->regularExpression(), $name, $matches) === 1;
+
+        if ($accepted && $this->filter->hasDataSetRange()) {
             $set      = end($matches);
-            $accepted = $set >= $this->filterMin && $set <= $this->filterMax;
+            $accepted = $set >= $this->filter->dataSetMinimum() && $set <= $this->filter->dataSetMaximum();
         }
 
-        return (bool) $accepted;
+        return $this->doAccept($accepted);
     }
 
-    /**
-     * @throws Exception
-     */
-    private function setFilter(string $filter): void
-    {
-        if (RegularExpression::safeMatch($filter, '') === false) {
-            // Handles:
-            //  * testAssertEqualsSucceeds#4
-            //  * testAssertEqualsSucceeds#4-8
-            if (preg_match('/^(.*?)#(\d+)(?:-(\d+))?$/', $filter, $matches)) {
-                if (isset($matches[3]) && $matches[2] < $matches[3]) {
-                    $filter = sprintf(
-                        '%s.*with data set #(\d+)$',
-                        $matches[1],
-                    );
-
-                    $this->filterMin = (int) $matches[2];
-                    $this->filterMax = (int) $matches[3];
-                } else {
-                    $filter = sprintf(
-                        '%s.*with data set #%s$',
-                        $matches[1],
-                        $matches[2],
-                    );
-                }
-            } // Handles:
-            //  * testDetermineJsonError@JSON_ERROR_NONE
-            //  * testDetermineJsonError@JSON.*
-            elseif (preg_match('/^(.*?)@(.+)$/', $filter, $matches)) {
-                $filter = sprintf(
-                    '%s.*with data set "%s"$',
-                    $matches[1],
-                    $matches[2],
-                );
-            }
-
-            // Escape delimiters in regular expression. Do NOT use preg_quote,
-            // to keep magic characters.
-            $filter = sprintf(
-                '/%s/i',
-                str_replace(
-                    '/',
-                    '\\/',
-                    $filter,
-                ),
-            );
-        }
-
-        $this->filter = $filter;
-    }
+    abstract protected function doAccept(bool $result): bool;
 }

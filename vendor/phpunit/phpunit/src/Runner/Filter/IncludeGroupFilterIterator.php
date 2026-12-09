@@ -9,15 +9,19 @@
  */
 namespace PHPUnit\Runner\Filter;
 
-use function in_array;
-
 /**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
+ *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
 final class IncludeGroupFilterIterator extends GroupFilterIterator
 {
-    protected function doAccept(string $hash): bool
+    /**
+     * @param non-empty-string              $id
+     * @param array<non-empty-string, true> $groupTests
+     */
+    protected function doAccept(string $id, array $groupTests): bool
     {
-        return in_array($hash, $this->groupTests, true);
+        return isset($groupTests[$id]);
     }
 }

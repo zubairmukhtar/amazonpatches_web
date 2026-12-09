@@ -9,26 +9,31 @@
  */
 namespace PHPUnit\Util;
 
-use function in_array;
-use function sprintf;
+use SebastianBergmann\VersionRequirement\InvalidVersionOperatorException as InvalidVersionOperatorExceptionImplementation;
+use SebastianBergmann\VersionRequirement\VersionComparisonOperator as VersionComparisonOperatorImplementation;
 
 /**
- * @internal This class is not covered by the backward compatibility promise for PHPUnit
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
  *
- * @psalm-immutable
+ * @immutable
  */
-final class VersionComparisonOperator
+final readonly class VersionComparisonOperator
 {
     /**
-     * @psalm-var '<'|'lt'|'<='|'le'|'>'|'gt'|'>='|'ge'|'=='|'='|'eq'|'!='|'<>'|'ne'
+     * @var '!='|'<'|'<='|'<>'|'='|'=='|'>'|'>='|'eq'|'ge'|'gt'|'le'|'lt'|'ne'
      */
-    private $operator;
+    private string $operator;
 
+    /**
+     * @throws InvalidVersionOperatorException
+     */
     public function __construct(string $operator)
     {
-        $this->ensureOperatorIsValid($operator);
-
-        $this->operator = $operator;
+        try {
+            $this->operator = new VersionComparisonOperatorImplementation($operator)->asString();
+        } catch (InvalidVersionOperatorExceptionImplementation) {
+            throw new InvalidVersionOperatorException($operator);
+        }
     }
 
     /**
@@ -37,22 +42,5 @@ final class VersionComparisonOperator
     public function asString(): string
     {
         return $this->operator;
-    }
-
-    /**
-     * @throws Exception
-     *
-     * @psalm-assert '<'|'lt'|'<='|'le'|'>'|'gt'|'>='|'ge'|'=='|'='|'eq'|'!='|'<>'|'ne' $operator
-     */
-    private function ensureOperatorIsValid(string $operator): void
-    {
-        if (!in_array($operator, ['<', 'lt', '<=', 'le', '>', 'gt', '>=', 'ge', '==', '=', 'eq', '!=', '<>', 'ne'], true)) {
-            throw new Exception(
-                sprintf(
-                    '"%s" is not a valid version_compare() operator',
-                    $operator,
-                ),
-            );
-        }
     }
 }

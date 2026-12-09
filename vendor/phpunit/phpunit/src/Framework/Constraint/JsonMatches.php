@@ -9,23 +9,20 @@
  */
 namespace PHPUnit\Framework\Constraint;
 
+use function is_string;
 use function json_decode;
 use function sprintf;
-use PHPUnit\Framework\Exception;
 use PHPUnit\Framework\ExpectationFailedException;
+use PHPUnit\Util\InvalidJsonException;
 use PHPUnit\Util\Json;
 use SebastianBergmann\Comparator\ComparisonFailure;
-use SebastianBergmann\RecursionContext\InvalidArgumentException;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
  */
 final class JsonMatches extends Constraint
 {
-    /**
-     * @var string
-     */
-    private $value;
+    private readonly string $value;
 
     public function __construct(string $value)
     {
@@ -44,15 +41,31 @@ final class JsonMatches extends Constraint
     }
 
     /**
+     * Returns the negated string representation of the constraint.
+     *
+     * Authoring the negation here keeps the expected JSON out of the negation
+     * entirely.
+     */
+    protected function negatedToString(): string
+    {
+        return sprintf(
+            'does not match JSON string "%s"',
+            $this->value,
+        );
+    }
+
+    /**
      * Evaluates the constraint for parameter $other. Returns true if the
      * constraint is met, false otherwise.
      *
      * This method can be overridden to implement the evaluation algorithm.
-     *
-     * @param mixed $other value or object to evaluate
      */
-    protected function matches($other): bool
+    protected function matches(mixed $other): bool
     {
+        if (!is_string($other)) {
+            return false;
+        }
+
         [$error, $recodedOther] = Json::canonicalize($other);
 
         if ($error) {
@@ -65,33 +78,27 @@ final class JsonMatches extends Constraint
             return false;
         }
 
-        return $recodedOther == $recodedValue;
+        return $recodedOther === $recodedValue;
     }
 
     /**
      * Throws an exception for the given compared value and test description.
      *
-     * @param mixed  $other       evaluated value or object
-     * @param string $description Additional information about the test
-     *
-     * @throws Exception
      * @throws ExpectationFailedException
-     * @throws InvalidArgumentException
-     *
-     * @psalm-return never-return
+     * @throws InvalidJsonException
      */
-    protected function fail($other, $description, ?ComparisonFailure $comparisonFailure = null): void
+    protected function fail(mixed $other, string $description, ?ComparisonFailure $comparisonFailure = null): never
     {
-        if ($comparisonFailure === null) {
+        if ($comparisonFailure === null && is_string($other)) {
             [$error, $recodedOther] = Json::canonicalize($other);
 
-            if ($error) {
+            if ($error || $recodedOther === null) {
                 parent::fail($other, $description);
             }
 
             [$error, $recodedValue] = Json::canonicalize($this->value);
 
-            if ($error) {
+            if ($error || $recodedValue === null) {
                 parent::fail($other, $description);
             }
 
@@ -100,7 +107,6 @@ final class JsonMatches extends Constraint
                 json_decode($other),
                 Json::prettify($recodedValue),
                 Json::prettify($recodedOther),
-                false,
                 'Failed asserting that two json values are equal.',
             );
         }

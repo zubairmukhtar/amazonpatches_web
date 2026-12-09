@@ -6,12 +6,15 @@ This functionality is currently [soft-deprecated](https://phpunit.de/backward-co
 
 ### Writing Tests
 
-#### Test Double API
+#### Assertions, Constraints, and Expectations
 
-| Issue                                                             | Description                       | Since | Replacement |
-|-------------------------------------------------------------------|-----------------------------------|-------|-------------|
-| [#3687](https://github.com/sebastianbergmann/phpunit/issues/3687) | `MockBuilder::setMethods()`       | 8.3.0 |             |
-| [#3687](https://github.com/sebastianbergmann/phpunit/issues/3687) | `MockBuilder::setMethodsExcept()` | 9.6.0 |             | 
+| Issue                                                             | Description                                       | Since  | Replacement                                                             |
+|-------------------------------------------------------------------|---------------------------------------------------|--------|-------------------------------------------------------------------------|
+| [#6537](https://github.com/sebastianbergmann/phpunit/issues/6537) | `id()` and `after()` for mock object expectations | 13.1.0 |                                                                         |
+| [#6560](https://github.com/sebastianbergmann/phpunit/issues/6560) | `expectExceptionMessage()`                        | 13.2.0 | `expectExceptionMessageIsOrContains()`                                  |
+| [#6686](https://github.com/sebastianbergmann/phpunit/issues/6686) | `Constraint::failureDescriptionInContext()`       | 13.4.0 | Override `Constraint::negatedFailureDescription()` in your constraint   |
+| [#6686](https://github.com/sebastianbergmann/phpunit/issues/6686) | `LogicalNot::negate()`                            | 13.4.0 | Override `Constraint::negatedToString()` in your constraint             |
+| [#7217](https://github.com/sebastianbergmann/phpunit/issues/7217) | `expectNotToPerformAssertions()`                  | 13.5.2 | `#[DoesNotPerformAssertions]` attribute                                 |
 
 ## Hard Deprecations
 
@@ -21,69 +24,47 @@ This functionality is currently [hard-deprecated](https://phpunit.de/backward-co
 
 #### Assertions, Constraints, and Expectations
 
-| Issue                                                             | Description                                    | Since | Replacement                                       |
-|-------------------------------------------------------------------|------------------------------------------------|-------|---------------------------------------------------|
-| [#4062](https://github.com/sebastianbergmann/phpunit/issues/4062) | `TestCase::assertNotIsReadable()`              | 9.1.0 | `TestCase::assertIsNotReadable()`                 |
-| [#4065](https://github.com/sebastianbergmann/phpunit/issues/4065) | `TestCase::assertNotIsWritable()`              | 9.1.0 | `TestCase::assertIsNotWritable()`                 |
-| [#4068](https://github.com/sebastianbergmann/phpunit/issues/4068) | `TestCase::assertDirectoryNotExists()`         | 9.1.0 | `TestCase::assertDirectoryDoesNotExist()`         |
-| [#4071](https://github.com/sebastianbergmann/phpunit/issues/4071) | `TestCase::assertDirectoryNotIsReadable()`     | 9.1.0 | `TestCase::assertDirectoryIsNotReadable()`        |
-| [#4074](https://github.com/sebastianbergmann/phpunit/issues/4074) | `TestCase::assertDirectoryNotIsWritable()`     | 9.1.0 | `TestCase::assertDirectoryIsNotWritable()`        |
-| [#4077](https://github.com/sebastianbergmann/phpunit/issues/4077) | `TestCase::assertFileNotExists()`              | 9.1.0 | `TestCase::assertFileDoesNotExist()`              |
-| [#4080](https://github.com/sebastianbergmann/phpunit/issues/4080) | `TestCase::assertFileNotIsReadable()`          | 9.1.0 | `TestCase::assertFileIsNotReadable()`             |
-| [#4083](https://github.com/sebastianbergmann/phpunit/issues/4083) | `TestCase::assertFileNotIsWritable()`          | 9.1.0 | `TestCase::assertFileIsNotWritable()`             |
-| [#4086](https://github.com/sebastianbergmann/phpunit/issues/4086) | `TestCase::assertRegExp()`                     | 9.1.0 | `TestCase::assertMatchesRegularExpression()`      |
-| [#4089](https://github.com/sebastianbergmann/phpunit/issues/4089) | `TestCase::assertNotRegExp()`                  | 9.1.0 | `TestCase::assertDoesNotMatchRegularExpression()` |
-| [#4091](https://github.com/sebastianbergmann/phpunit/issues/4091) | `TestCase::assertEqualXMLStructure()`          | 9.1.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectDeprecation()`                | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectDeprecationMessage()`         | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectDeprecationMessageMatches()`  | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectError()`                      | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectErrorMessage()`               | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectErrorMessageMatches()`        | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectNotice()`                     | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectNoticeMessage()`              | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectNoticeMessageMatches()`       | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectWarning()`                    | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectWarningMessage()`             | 9.6.0 |                                                   |
-| [#5062](https://github.com/sebastianbergmann/phpunit/issues/5062) | `TestCase::expectWarningMessageMatches()`      | 9.6.0 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::assertClassHasAttribute()`          | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::assertClassNotHasAttribute()`       | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::assertClassHasStaticAttribute()`    | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::assertClassNotHasStaticAttribute()` | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::assertObjectHasAttribute()`         | 9.6.1 | `TestCase::assertObjectHasProperty()`             |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::assertObjectNotHasAttribute()`      | 9.6.1 | `TestCase::assertObjectNotHasProperty()`          |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::classHasAttribute()`                | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::classHasStaticAttribute()`          | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `TestCase::objectHasAttribute()`               | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `ClassHasAttribute`                            | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `ClassHasStaticAttribute`                      | 9.6.1 |                                                   |
-| [#4601](https://github.com/sebastianbergmann/phpunit/issues/4601) | `ObjectHasAttribute`                           | 9.6.1 | `ObjectHasProperty`                               |
-
-#### Test Double API
-
-| Issue                                                             | Description                           | Since | Replacement                                                             |
-|-------------------------------------------------------------------|---------------------------------------|-------|-------------------------------------------------------------------------|
-| [#4141](https://github.com/sebastianbergmann/phpunit/issues/4141) | `TestCase::prophesize()`              | 9.1.0 | [phpspec/prophecy-phpunit](https://github.com/phpspec/prophecy-phpunit) |
-| [#4297](https://github.com/sebastianbergmann/phpunit/issues/4297) | `TestCase::at()`                      | 9.3.0 |                                                                         |
-| [#4297](https://github.com/sebastianbergmann/phpunit/issues/4297) | `InvokedAtIndex`                      | 9.3.0 |                                                                         |
-| [#5063](https://github.com/sebastianbergmann/phpunit/issues/5063) | `InvocationMocker::withConsecutive()` | 9.6.0 |                                                                         |
-| [#5063](https://github.com/sebastianbergmann/phpunit/issues/5063) | `ConsecutiveParameters`               | 9.6.0 |                                                                         |
-| [#5064](https://github.com/sebastianbergmann/phpunit/issues/5064) | `TestCase::getMockClass()`            | 9.6.0 |                                                                         |
+| Issue                                                             | Description                                               | Since  | Replacement                                                                                                          |
+|-------------------------------------------------------------------|-----------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------|
+| [#6461](https://github.com/sebastianbergmann/phpunit/issues/6461) | `TestCase::any()`                                         | 12.5.5 | Use a test stub instead or configure a real invocation count expectation                                             |
+| [#6505](https://github.com/sebastianbergmann/phpunit/issues/6505) | Calling `atLeast()` with an argument that is not positive | 13.0.2 | Use a positive argument instead                                                                                      |
+| [#6507](https://github.com/sebastianbergmann/phpunit/issues/6507) | Support for using `with*()` without `expects()`           | 13.0.2 | Either configure an expected invocation count using `expects()`or use a test stub without the `with*()` call instead |
 
 #### Miscellaneous
 
-| Issue                                                             | Description                                  | Since | Replacement                                    |
-|-------------------------------------------------------------------|----------------------------------------------|-------|------------------------------------------------|
-| [#5132](https://github.com/sebastianbergmann/phpunit/issues/5132) | `Test` suffix for abstract test case classes |       |                                                |
-|                                                                   | `TestCase::$backupGlobalsBlacklist`          | 9.3.0 | `TestCase::$backupGlobalsExcludeList`          |
-|                                                                   | `TestCase::$backupStaticAttributesBlacklist` | 9.3.0 | `TestCase::$backupStaticAttributesExcludeList` |
+| Issue | Description                                                                                                       | Since  | Replacement |
+|-------|-------------------------------------------------------------------------------------------------------------------|--------|-------------|
+|       | Calling `markTestSkipped()` or `markTestIncomplete()` in an after-test method such as `tearDown()`                | 13.5.0 |             |
+|       | Calling `markTestSkipped()` or `markTestIncomplete()` in an after-last-test method such as `tearDownAfterClass()` | 13.5.0 |             |
+
+### Running Tests
+
+| Issue                                                             | Description                                                   | Since  | Replacement                                                     |
+|-------------------------------------------------------------------|---------------------------------------------------------------|--------|-----------------------------------------------------------------|
+| [#6075](https://github.com/sebastianbergmann/phpunit/issues/6075) | `--order-by duration` CLI option                              | 13.2.0 | Use `--order-by duration-ascending` instead                     |
+| [#6075](https://github.com/sebastianbergmann/phpunit/issues/6075) | `--order-by size` CLI option                                  | 13.2.0 | Use `--order-by size-ascending` instead                         |
+| [#6075](https://github.com/sebastianbergmann/phpunit/issues/6075) | `executionOrder="duration"` XML configuration attribute value | 13.2.0 | Use `executionOrder="duration-ascending"` instead               |
+| [#6075](https://github.com/sebastianbergmann/phpunit/issues/6075) | `executionOrder="size"` XML configuration attribute value     | 13.2.0 | Use `executionOrder="size-ascending"` instead                   |
+| [#6515](https://github.com/sebastianbergmann/phpunit/issues/6515) | `--log-events-verbose-text <file>` CLI option                 | 13.1.0 | Use `--log-events-verbose-text <file> --with-telemetry` instead |
+| [#6585](https://github.com/sebastianbergmann/phpunit/issues/6585) | `depends` for `--order-by` or `executionOrder`                 | 13.4.0 | Use `--resolve-dependencies` or `resolveDependencies="true"` instead |
+| [#6585](https://github.com/sebastianbergmann/phpunit/issues/6585) | `no-depends` for `--order-by` or `executionOrder`              | 13.4.0 | Use `--ignore-dependencies` or `resolveDependencies="false"` instead |
+| [#6585](https://github.com/sebastianbergmann/phpunit/issues/6585) | `defects` written before the order                            | 13.4.0 | Write the order first, for example `duration-ascending,defects` |
+| [#6585](https://github.com/sebastianbergmann/phpunit/issues/6585) | More than one order for `--order-by` or `executionOrder`       | 13.4.0 | Configure exactly one order                                     |
+| [#6585](https://github.com/sebastianbergmann/phpunit/issues/6585) | Unknown value for the `executionOrder` XML attribute           | 13.4.0 | Use a value the schema allows                                   |
+| [#7049](https://github.com/sebastianbergmann/phpunit/issues/7049) | `--random-order-seed <N>` CLI option                          | 13.5.0 | Use `--random-seed <N>` instead                                 |
+|                                                                   | `--cache-result` CLI option                                   | 13.3.0 | Use `--record-test-run-history` instead                         |
+|                                                                   | `--do-not-cache-result` CLI option                            | 13.3.0 | Use `--do-not-record-test-run-history` instead                  |
+|                                                                   | `cacheResult` XML configuration attribute                     | 13.3.0 | Use `recordTestRunHistory` instead                              |
+|                                                                   | `extensionsDirectory` XML configuration attribute             | 13.5.0 | Use Composer or load the extension in the bootstrap script      |
 
 ### Extending PHPUnit
 
-| Issue                                                             | Description                          | Since | Replacement                                                 |
-|-------------------------------------------------------------------|--------------------------------------|-------|-------------------------------------------------------------|
-| [#4676](https://github.com/sebastianbergmann/phpunit/issues/4676) | `TestListener`                       | 8.0.0 | [Event System](https://docs.phpunit.de/en/10.3/events.html) |
-| [#4039](https://github.com/sebastianbergmann/phpunit/issues/4039) | `Command::handleLoader()`            | 9.1.0 |                                                             |
-| [#4039](https://github.com/sebastianbergmann/phpunit/issues/4039) | `TestSuiteLoader`                    | 9.1.0 |                                                             |
-| [#4039](https://github.com/sebastianbergmann/phpunit/issues/4039) | `StandardTestSuiteLoader`            | 9.1.0 |                                                             |
-| [#4676](https://github.com/sebastianbergmann/phpunit/issues/4676) | `TestListenerDefaultImplementation`  | 8.2.4 | [Event System](https://docs.phpunit.de/en/10.3/events.html) |
+| Issue                                                             | Description                                                       | Since  | Replacement                                                     |
+|-------------------------------------------------------------------|-------------------------------------------------------------------|--------|-----------------------------------------------------------------|
+| [#7049](https://github.com/sebastianbergmann/phpunit/issues/7049) | `TextUI\Configuration\Configuration::randomOrderSeed()`           | 13.5.0 | Use `randomSeed()` instead                                      |
+|                                                                   | `TextUI\Configuration\Configuration::cacheResult()`               | 13.3.0 | Use `recordTestRunHistory()` instead                            |
+|                                                                   | `TextUI\Configuration\Configuration::testResultCacheFile()`       | 13.3.0 | Use `testRunHistoryFile()` instead                              |
+|                                                                   | `TextUI\Configuration\Configuration::hasPharExtensionDirectory()` | 13.5.0 |                                                                 |
+|                                                                   | `TextUI\Configuration\Configuration::pharExtensionDirectory()`    | 13.5.0 |                                                                 |
+|                                                                   | `Event\TestRunner\ExtensionLoadedFromPhar`                        | 13.5.0 |                                                                 |
+|                                                                   | `Event\TestRunner\ExtensionLoadedFromPharSubscriber`              | 13.5.0 |                                                                 |

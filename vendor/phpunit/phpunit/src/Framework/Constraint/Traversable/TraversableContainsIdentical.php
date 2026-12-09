@@ -9,6 +9,8 @@
  */
 namespace PHPUnit\Framework\Constraint;
 
+use function is_iterable;
+use function is_object;
 use SplObjectStorage;
 
 /**
@@ -19,17 +21,25 @@ final class TraversableContainsIdentical extends TraversableContains
     /**
      * Evaluates the constraint for parameter $other. Returns true if the
      * constraint is met, false otherwise.
-     *
-     * @param mixed $other value or object to evaluate
      */
-    protected function matches($other): bool
+    protected function matches(mixed $other): bool
     {
+        $value = $this->value();
+
         if ($other instanceof SplObjectStorage) {
-            return $other->contains($this->value());
+            if (!is_object($value)) {
+                return false;
+            }
+
+            return $other->offsetExists($value);
+        }
+
+        if (!is_iterable($other)) {
+            return false;
         }
 
         foreach ($other as $element) {
-            if ($this->value() === $element) {
+            if ($value === $element) {
                 return true;
             }
         }

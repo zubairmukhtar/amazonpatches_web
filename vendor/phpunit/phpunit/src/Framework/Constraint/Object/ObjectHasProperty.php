@@ -9,9 +9,9 @@
  */
 namespace PHPUnit\Framework\Constraint;
 
-use function get_class;
 use function gettype;
 use function is_object;
+use function is_scalar;
 use function sprintf;
 use ReflectionObject;
 
@@ -20,10 +20,7 @@ use ReflectionObject;
  */
 final class ObjectHasProperty extends Constraint
 {
-    /**
-     * @var string
-     */
-    private $propertyName;
+    private readonly string $propertyName;
 
     public function __construct(string $propertyName)
     {
@@ -42,18 +39,29 @@ final class ObjectHasProperty extends Constraint
     }
 
     /**
+     * Returns the negated string representation of the constraint.
+     */
+    protected function negatedToString(): string
+    {
+        return sprintf(
+            'does not have property "%s"',
+            $this->propertyName,
+        );
+    }
+
+    /**
      * Evaluates the constraint for parameter $other. Returns true if the
      * constraint is met, false otherwise.
      *
      * @param mixed $other value or object to evaluate
      */
-    protected function matches($other): bool
+    protected function matches(mixed $other): bool
     {
         if (!is_object($other)) {
             return false;
         }
 
-        return (new ReflectionObject($other))->hasProperty($this->propertyName);
+        return new ReflectionObject($other)->hasProperty($this->propertyName);
     }
 
     /**
@@ -64,21 +72,37 @@ final class ObjectHasProperty extends Constraint
      *
      * @param mixed $other evaluated value or object
      */
-    protected function failureDescription($other): string
+    protected function failureDescription(mixed $other): string
+    {
+        return $this->describe($other, $this->toString());
+    }
+
+    protected function negatedFailureDescription(mixed $other): string
+    {
+        return $this->describe($other, $this->negatedToString());
+    }
+
+    private function describe(mixed $other, string $propertyDescription): string
     {
         if (is_object($other)) {
             return sprintf(
                 'object of class "%s" %s',
-                get_class($other),
-                $this->toString(),
+                $other::class,
+                $propertyDescription,
             );
+        }
+
+        if (is_scalar($other)) {
+            $value = (string) $other;
+        } else {
+            $value = '';
         }
 
         return sprintf(
             '"%s" (%s) %s',
-            $other,
+            $value,
             gettype($other),
-            $this->toString(),
+            $propertyDescription,
         );
     }
 }

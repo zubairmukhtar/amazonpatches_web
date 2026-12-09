@@ -9,70 +9,80 @@
  */
 namespace SebastianBergmann\CodeCoverage\Report\Xml;
 
-use DOMElement;
+use SebastianBergmann\CodeCoverage\Util\EnsuresUtf8;
+use XMLWriter;
 
 /**
  * @internal This class is not covered by the backward compatibility promise for phpunit/php-code-coverage
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for phpunit/php-code-coverage
  */
-final class Unit
+final readonly class Unit
 {
-    /**
-     * @var DOMElement
-     */
-    private $contextNode;
+    use EnsuresUtf8;
+    private XMLWriter $xmlWriter;
 
-    public function __construct(DOMElement $context, string $name)
-    {
-        $this->contextNode = $context;
+    public function __construct(
+        XMLWriter $xmlWriter,
+        string $name,
+        string $namespace,
+        int $start,
+        int $executable,
+        int $executed,
+        float $crap,
+        int $executableBranches,
+        int $executedBranches,
+        int $executablePaths,
+        int $executedPaths,
+    ) {
+        $this->xmlWriter = $xmlWriter;
 
-        $this->setName($name);
-    }
+        $this->xmlWriter->writeAttribute('name', $this->ensureUtf8($name));
+        $this->xmlWriter->writeAttribute('start', (string) $start);
+        $this->xmlWriter->writeAttribute('executable', (string) $executable);
+        $this->xmlWriter->writeAttribute('executed', (string) $executed);
+        $this->xmlWriter->writeAttribute('crap', (string) $crap);
 
-    public function setLines(int $start, int $executable, int $executed): void
-    {
-        $this->contextNode->setAttribute('start', (string) $start);
-        $this->contextNode->setAttribute('executable', (string) $executable);
-        $this->contextNode->setAttribute('executed', (string) $executed);
-    }
-
-    public function setCrap(float $crap): void
-    {
-        $this->contextNode->setAttribute('crap', (string) $crap);
-    }
-
-    public function setNamespace(string $namespace): void
-    {
-        $node = $this->contextNode->getElementsByTagNameNS(
-            'https://schema.phpunit.de/coverage/1.0',
-            'namespace'
-        )->item(0);
-
-        if (!$node) {
-            $node = $this->contextNode->appendChild(
-                $this->contextNode->ownerDocument->createElementNS(
-                    'https://schema.phpunit.de/coverage/1.0',
-                    'namespace'
-                )
-            );
+        if ($executableBranches > 0) {
+            $this->xmlWriter->writeAttribute('executableBranches', (string) $executableBranches);
+            $this->xmlWriter->writeAttribute('executedBranches', (string) $executedBranches);
+            $this->xmlWriter->writeAttribute('executablePaths', (string) $executablePaths);
+            $this->xmlWriter->writeAttribute('executedPaths', (string) $executedPaths);
         }
 
-        $node->setAttribute('name', $namespace);
+        $this->xmlWriter->startElement('namespace');
+        $this->xmlWriter->writeAttribute('name', $this->ensureUtf8($namespace));
+        $this->xmlWriter->endElement();
     }
 
-    public function addMethod(string $name): Method
-    {
-        $node = $this->contextNode->appendChild(
-            $this->contextNode->ownerDocument->createElementNS(
-                'https://schema.phpunit.de/coverage/1.0',
-                'method'
-            )
+    public function addMethod(
+        string $name,
+        string $signature,
+        string $start,
+        ?string $end,
+        string $executable,
+        string $executed,
+        string $coverage,
+        string $crap,
+        int $executableBranches,
+        int $executedBranches,
+        int $executablePaths,
+        int $executedPaths,
+    ): void {
+        new Method(
+            $this->xmlWriter,
+            $name,
+            $signature,
+            $start,
+            $end,
+            $executable,
+            $executed,
+            $coverage,
+            $crap,
+            $executableBranches,
+            $executedBranches,
+            $executablePaths,
+            $executedPaths,
         );
-
-        return new Method($node, $name);
-    }
-
-    private function setName(string $name): void
-    {
-        $this->contextNode->setAttribute('name', $name);
     }
 }

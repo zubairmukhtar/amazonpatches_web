@@ -11,44 +11,22 @@ namespace PHPUnit\Framework\Constraint;
 
 use function is_string;
 use function sprintf;
-use function strpos;
+use function str_contains;
 use function trim;
 use PHPUnit\Framework\ExpectationFailedException;
+use PHPUnit\Util\Exporter;
 use SebastianBergmann\Comparator\ComparisonFailure;
-use SebastianBergmann\Comparator\Factory as ComparatorFactory;
-use SebastianBergmann\RecursionContext\InvalidArgumentException;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
  */
 final class IsEqual extends Constraint
 {
-    /**
-     * @var mixed
-     */
-    private $value;
+    private readonly mixed $value;
 
-    /**
-     * @var float
-     */
-    private $delta;
-
-    /**
-     * @var bool
-     */
-    private $canonicalize;
-
-    /**
-     * @var bool
-     */
-    private $ignoreCase;
-
-    public function __construct($value, float $delta = 0.0, bool $canonicalize = false, bool $ignoreCase = false)
+    public function __construct(mixed $value)
     {
-        $this->value        = $value;
-        $this->delta        = $delta;
-        $this->canonicalize = $canonicalize;
-        $this->ignoreCase   = $ignoreCase;
+        $this->value = $value;
     }
 
     /**
@@ -63,7 +41,7 @@ final class IsEqual extends Constraint
      *
      * @throws ExpectationFailedException
      */
-    public function evaluate($other, string $description = '', bool $returnResult = false): ?bool
+    public function evaluate(mixed $other, string $description = '', bool $returnResult = false): bool
     {
         // If $this->value and $other are identical, they are also equal.
         // This is the most common path and will allow us to skip
@@ -72,21 +50,8 @@ final class IsEqual extends Constraint
             return true;
         }
 
-        $comparatorFactory = ComparatorFactory::getInstance();
-
         try {
-            $comparator = $comparatorFactory->getComparatorFor(
-                $this->value,
-                $other,
-            );
-
-            $comparator->assertEquals(
-                $this->value,
-                $other,
-                $this->delta,
-                $this->canonicalize,
-                $this->ignoreCase,
-            );
+            $this->assertEqualsUsingComparator($this->value, $other);
         } catch (ComparisonFailure $f) {
             if ($returnResult) {
                 return false;
@@ -103,35 +68,33 @@ final class IsEqual extends Constraint
 
     /**
      * Returns a string representation of the constraint.
-     *
-     * @throws InvalidArgumentException
      */
     public function toString(): string
     {
-        $delta = '';
+        return 'is equal to ' . $this->valueAsString();
+    }
 
+    /**
+     * Returns the negated string representation of the constraint.
+     *
+     * Authoring the negation here keeps the exported value out of the
+     * negation entirely.
+     */
+    protected function negatedToString(): string
+    {
+        return 'is not equal to ' . $this->valueAsString();
+    }
+
+    private function valueAsString(): string
+    {
         if (is_string($this->value)) {
-            if (strpos($this->value, "\n") !== false) {
-                return 'is equal to <text>';
+            if (str_contains($this->value, "\n")) {
+                return '<text>';
             }
 
-            return sprintf(
-                "is equal to '%s'",
-                $this->value,
-            );
+            return sprintf("'%s'", $this->value);
         }
 
-        if ($this->delta != 0) {
-            $delta = sprintf(
-                ' with delta <%F>',
-                $this->delta,
-            );
-        }
-
-        return sprintf(
-            'is equal to %s%s',
-            $this->exporter()->export($this->value),
-            $delta,
-        );
+        return Exporter::export($this->value);
     }
 }

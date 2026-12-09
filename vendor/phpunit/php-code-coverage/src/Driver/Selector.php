@@ -9,71 +9,62 @@
  */
 namespace SebastianBergmann\CodeCoverage\Driver;
 
-use function phpversion;
-use function version_compare;
 use SebastianBergmann\CodeCoverage\Filter;
-use SebastianBergmann\CodeCoverage\NoCodeCoverageDriverAvailableException;
-use SebastianBergmann\CodeCoverage\NoCodeCoverageDriverWithPathCoverageSupportAvailableException;
+use SebastianBergmann\CodeCoverage\NoSupportedDriverAvailableException;
 use SebastianBergmann\Environment\Runtime;
 
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for phpunit/php-code-coverage
+ */
 final class Selector
 {
     /**
-     * @throws NoCodeCoverageDriverAvailableException
-     * @throws PcovNotAvailableException
-     * @throws PhpdbgNotAvailableException
-     * @throws Xdebug2NotEnabledException
-     * @throws Xdebug3NotEnabledException
+     * @throws NoSupportedDriverAvailableException
      * @throws XdebugNotAvailableException
+     * @throws XdebugNotEnabledException
+     * @throws XdebugVersionNotSupportedException
      */
-    public function forLineCoverage(Filter $filter): Driver
+    public function select(Filter $filter, Granularity $granularity = Granularity::Line): Driver
     {
         $runtime = new Runtime;
 
-        if ($runtime->hasPHPDBGCodeCoverage()) {
-            return new PhpdbgDriver;
-        }
-
-        if ($runtime->hasPCOV()) {
+        if ($granularity === Granularity::Line && $runtime->hasPCOV()) {
             return new PcovDriver($filter);
         }
 
         if ($runtime->hasXdebug()) {
-            if (version_compare(phpversion('xdebug'), '3', '>=')) {
-                $driver = new Xdebug3Driver($filter);
-            } else {
-                $driver = new Xdebug2Driver($filter);
-            }
-
-            $driver->enableDeadCodeDetection();
+            $driver = new XdebugDriver($filter);
+            $driver->setGranularity($granularity);
 
             return $driver;
         }
 
-        throw new NoCodeCoverageDriverAvailableException;
+        throw new NoSupportedDriverAvailableException($granularity);
     }
 
     /**
-     * @throws NoCodeCoverageDriverWithPathCoverageSupportAvailableException
-     * @throws Xdebug2NotEnabledException
-     * @throws Xdebug3NotEnabledException
+     * @throws NoSupportedDriverAvailableException
      * @throws XdebugNotAvailableException
+     * @throws XdebugNotEnabledException
+     * @throws XdebugVersionNotSupportedException
+     *
+     * @deprecated
+     */
+    public function forLineCoverage(Filter $filter): Driver
+    {
+        return $this->select($filter, Granularity::Line);
+    }
+
+    /**
+     * @throws NoSupportedDriverAvailableException
+     * @throws XdebugNotAvailableException
+     * @throws XdebugNotEnabledException
+     * @throws XdebugVersionNotSupportedException
+     *
+     * @deprecated
      */
     public function forLineAndPathCoverage(Filter $filter): Driver
     {
-        if ((new Runtime)->hasXdebug()) {
-            if (version_compare(phpversion('xdebug'), '3', '>=')) {
-                $driver = new Xdebug3Driver($filter);
-            } else {
-                $driver = new Xdebug2Driver($filter);
-            }
-
-            $driver->enableDeadCodeDetection();
-            $driver->enableBranchAndPathCoverage();
-
-            return $driver;
-        }
-
-        throw new NoCodeCoverageDriverWithPathCoverageSupportAvailableException;
+        return $this->select($filter, Granularity::LineBranchAndPath);
     }
 }
