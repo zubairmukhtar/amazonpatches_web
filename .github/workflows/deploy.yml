@@ -33,8 +33,7 @@ jobs:
             git reset --hard origin/main
 
             echo "Installing Composer dependencies"
-            composer install --no-dev --optimize-autoloader --no-interaction
-
+            composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
             echo "Installing and building frontend"
             npm ci
             npm run build
