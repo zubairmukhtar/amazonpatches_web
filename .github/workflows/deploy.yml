@@ -24,7 +24,6 @@ jobs:
             set -e
 
             echo "Starting deploy"
-
             cd /var/www/amazonpatches_web
             sudo chown -R "$USER":www-data /var/www/amazonpatches_web
 
@@ -32,8 +31,11 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
-            echo "Installing Composer dependencies"
-            composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
+            echo "Cleaning and installing Composer dependencies"
+            rm -rf vendor
+            composer clear-cache
+            composer install --prefer-dist --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
+
             echo "Installing and building frontend"
             npm ci
             npm run build
