@@ -13,9 +13,12 @@ namespace Symfony\Component\Uid\Factory;
 
 use Symfony\Component\Uid\Ulid;
 
+/**
+ * Creates ULIDs, optionally for a given time.
+ */
 class UlidFactory
 {
-    public function create(\DateTimeInterface $time = null): Ulid
+    public function create(?\DateTimeInterface $time = null): Ulid
     {
         return new Ulid(null === $time ? null : Ulid::generate($time));
     }

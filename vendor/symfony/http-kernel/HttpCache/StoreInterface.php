@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Interface implemented by HTTP cache stores.
+ * Stores the responses cached by the HttpCache reverse proxy.
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -42,7 +42,7 @@ interface StoreInterface
     /**
      * Invalidates all cache entries that match the request.
      */
-    public function invalidate(Request $request);
+    public function invalidate(Request $request): void;
 
     /**
      * Locks the cache for a given Request.
@@ -75,5 +75,5 @@ interface StoreInterface
     /**
      * Cleanups storage.
      */
-    public function cleanup();
+    public function cleanup(): void;
 }

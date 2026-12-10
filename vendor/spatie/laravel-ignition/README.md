@@ -4,9 +4,12 @@
 ![Tests](https://github.com/spatie/laravel-ignition/workflows/Run%20tests/badge.svg)
 [![Total Downloads](https://img.shields.io/packagist/dt/spatie/laravel-ignition.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-ignition)
 
-[Ignition](https://flareapp.io/docs/ignition-for-laravel/introduction) is a beautiful and customizable error page for Laravel applications. It is the default error page for new Laravel applications. It also allows to publicly share your errors on [Flare](https://flareapp.io). If configured with a valid Flare API key, your errors in production applications will be tracked, and you'll get notified when they happen.
+[Ignition](https://flareapp.io/docs/ignition-for-laravel/introduction) is a beautiful and customizable error page for Laravel applications. It also allows to publicly share your errors on [Flare](https://flareapp.io). If configured with a valid Flare API key, your errors in production applications will be tracked, and you'll get notified when they happen.
 
-`spatie/laravel-ignition` works for Laravel 8 and 9 applications running on PHP 8.0 and above. Looking for Ignition for Laravel 5.x, 6.x or 7.x or old PHP versions? `facade/ignition` is still compatible.
+`spatie/laravel-ignition` supports Laravel 13 on PHP 8.4 or higher.\
+Version 1.x was the last to support Laravel 8 and 9.  
+
+For Laravel 5.x, 6.x, or 7.x — or older PHP versions — use `facade/ignition`.
 
 ![Screenshot of ignition](https://spatie.github.io/laravel-ignition/images/screenshot.png)
 
@@ -18,11 +21,11 @@ Do know more about the design decisions we made, read [this blog post](https://f
 
 ## Official Documentation
 
-The official documentation for Ignition can be found on the [Flare website](https://flareapp.io/docs/ignition-for-laravel/installation).
+The official documentation for Ignition can be found on the [Flare website](https://flareapp.io/docs/ignition/introducing-ignition/overview).
 
 ## Support us
 
-[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/laravel-ignition.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/laravel-ignition)
+[<img src="https://spatie.be/github-ad-image/laravel-ignition.jpg" width="419px" />](https://spatie.be/github-ad-click/laravel-ignition)
 
 We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 

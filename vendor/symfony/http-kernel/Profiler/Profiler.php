@@ -16,7 +16,9 @@ use Symfony\Component\HttpFoundation\Exception\ConflictingHeadersException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollectorInterface;
+use Symfony\Component\HttpKernel\DataCollector\DumpDataCollector;
 use Symfony\Component\HttpKernel\DataCollector\LateDataCollectorInterface;
+use Symfony\Component\HttpKernel\DataCollector\LoggerDataCollector;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -26,28 +28,25 @@ use Symfony\Contracts\Service\ResetInterface;
  */
 class Profiler implements ResetInterface
 {
-    private $storage;
-
     /**
      * @var DataCollectorInterface[]
      */
     private array $collectors = [];
 
-    private $logger;
     private bool $initiallyEnabled = true;
-    private bool $enabled = true;
 
-    public function __construct(ProfilerStorageInterface $storage, LoggerInterface $logger = null, bool $enable = true)
-    {
-        $this->storage = $storage;
-        $this->logger = $logger;
-        $this->initiallyEnabled = $this->enabled = $enable;
+    public function __construct(
+        private ProfilerStorageInterface $storage,
+        private ?LoggerInterface $logger = null,
+        private bool $enabled = true,
+    ) {
+        $this->initiallyEnabled = $enabled;
     }
 
     /**
      * Disables the profiler.
      */
-    public function disable()
+    public function disable(): void
     {
         $this->enabled = false;
     }
@@ -55,9 +54,14 @@ class Profiler implements ResetInterface
     /**
      * Enables the profiler.
      */
-    public function enable()
+    public function enable(): void
     {
         $this->enabled = true;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
     }
 
     /**
@@ -92,8 +96,25 @@ class Profiler implements ResetInterface
             }
         }
 
+        // Update hasErrors flag to include error-level logs (available after lateCollect)
+        if (!$profile->hasErrors()
+            && $profile->hasCollector('logger')
+            && ($logger = $profile->getCollector('logger')) instanceof LoggerDataCollector
+            && $logger->countErrors() > 0
+        ) {
+            $profile->setHasErrors(true);
+        }
+
+        if (!$profile->hasDump()
+            && $profile->hasCollector('dump')
+            && ($logger = $profile->getCollector('dump')) instanceof DumpDataCollector
+            && $logger->getDumpsCount() > 0
+        ) {
+            $profile->setHasDump(true);
+        }
+
         if (!($ret = $this->storage->write($profile)) && null !== $this->logger) {
-            $this->logger->warning('Unable to store the profiler information.', ['configured_storage' => \get_class($this->storage)]);
+            $this->logger->warning('Unable to store the profiler information.', ['configured_storage' => $this->storage::class]);
         }
 
         return $ret;
@@ -102,7 +123,7 @@ class Profiler implements ResetInterface
     /**
      * Purges all data from the storage.
      */
-    public function purge()
+    public function purge(): void
     {
         $this->storage->purge();
     }
@@ -110,36 +131,43 @@ class Profiler implements ResetInterface
     /**
      * Finds profiler tokens for the given criteria.
      *
-     * @param string|null $limit The maximum number of tokens to return
-     * @param string|null $start The start date to search from
-     * @param string|null $end   The end date to search to
+     * @param int|null      $limit  The maximum number of tokens to return
+     * @param string|null   $start  The start date to search from
+     * @param string|null   $end    The end date to search to
+     * @param \Closure|null $filter A filter to apply on the list of tokens
      *
      * @see https://php.net/datetime.formats for the supported date/time formats
      */
-    public function find(?string $ip, ?string $url, ?string $limit, ?string $method, ?string $start, ?string $end, string $statusCode = null): array
+    public function find(?string $ip, ?string $url, ?int $limit, ?string $method, ?string $start, ?string $end, ?string $statusCode = null, ?\Closure $filter = null): array
     {
-        return $this->storage->find($ip, $url, $limit, $method, $this->getTimestamp($start), $this->getTimestamp($end), $statusCode);
+        return $this->storage->find($ip, $url, $limit, $method, $this->getTimestamp($start), $this->getTimestamp($end), $statusCode, $filter);
     }
 
     /**
      * Collects data for the given Response.
      */
-    public function collect(Request $request, Response $response, \Throwable $exception = null): ?Profile
+    public function collect(Request $request, Response $response, ?\Throwable $exception = null): ?Profile
     {
-        if (false === $this->enabled) {
+        if (!$this->enabled) {
             return null;
         }
 
-        $profile = new Profile(substr(hash('sha256', uniqid(mt_rand(), true)), 0, 6));
+        $profile = new Profile(bin2hex(random_bytes(3)));
         $profile->setTime(time());
         $profile->setUrl($request->getUri());
         $profile->setMethod($request->getMethod());
         $profile->setStatusCode($response->getStatusCode());
         try {
             $profile->setIp($request->getClientIp());
-        } catch (ConflictingHeadersException $e) {
+        } catch (ConflictingHeadersException) {
             $profile->setIp('Unknown');
         }
+
+        if ($request->attributes->has('_virtual_type')) {
+            $profile->setVirtualType($request->attributes->get('_virtual_type'));
+        }
+
+        $profile->setHasErrors(null !== $exception);
 
         if ($prevToken = $response->headers->get('X-Debug-Token')) {
             $response->headers->set('X-Previous-Debug-Token', $prevToken);
@@ -157,7 +185,7 @@ class Profiler implements ResetInterface
         return $profile;
     }
 
-    public function reset()
+    public function reset(): void
     {
         foreach ($this->collectors as $collector) {
             $collector->reset();
@@ -178,7 +206,7 @@ class Profiler implements ResetInterface
      *
      * @param DataCollectorInterface[] $collectors An array of collectors
      */
-    public function set(array $collectors = [])
+    public function set(array $collectors = []): void
     {
         $this->collectors = [];
         foreach ($collectors as $collector) {
@@ -189,7 +217,7 @@ class Profiler implements ResetInterface
     /**
      * Adds a Collector.
      */
-    public function add(DataCollectorInterface $collector)
+    public function add(DataCollectorInterface $collector): void
     {
         $this->collectors[$collector->getName()] = $collector;
     }
@@ -214,7 +242,7 @@ class Profiler implements ResetInterface
     public function get(string $name): DataCollectorInterface
     {
         if (!isset($this->collectors[$name])) {
-            throw new \InvalidArgumentException(sprintf('Collector "%s" does not exist.', $name));
+            throw new \InvalidArgumentException(\sprintf('Collector "%s" does not exist.', $name));
         }
 
         return $this->collectors[$name];
@@ -227,8 +255,8 @@ class Profiler implements ResetInterface
         }
 
         try {
-            $value = new \DateTime(is_numeric($value) ? '@'.$value : $value);
-        } catch (\Exception $e) {
+            $value = new \DateTimeImmutable(is_numeric($value) ? '@'.$value : $value);
+        } catch (\Exception) {
             return null;
         }
 

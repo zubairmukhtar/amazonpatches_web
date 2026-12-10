@@ -15,6 +15,7 @@ use Symfony\Component\EventDispatcher\Debug\TraceableEventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\VarDumper\Caster\ClassStub;
 use Symfony\Component\VarDumper\Cloner\Data;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Service\ResetInterface;
@@ -28,79 +29,104 @@ use Symfony\Contracts\Service\ResetInterface;
  */
 class EventDataCollector extends DataCollector implements LateDataCollectorInterface
 {
-    private $dispatcher;
-    private $requestStack;
-    private $currentRequest = null;
-
-    public function __construct(EventDispatcherInterface $dispatcher = null, RequestStack $requestStack = null)
-    {
-        $this->dispatcher = $dispatcher;
-        $this->requestStack = $requestStack;
-    }
+    /** @var iterable<EventDispatcherInterface> */
+    private iterable $dispatchers;
+    private ?Request $currentRequest = null;
+    // the default value is used by collectors unserialized from a profile, since only their data is serialized
+    private string $defaultDispatcher = 'event_dispatcher';
 
     /**
-     * {@inheritdoc}
+     * @param iterable<EventDispatcherInterface>|EventDispatcherInterface|null $dispatchers
      */
-    public function collect(Request $request, Response $response, \Throwable $exception = null)
+    public function __construct(
+        iterable|EventDispatcherInterface|null $dispatchers = null,
+        private ?RequestStack $requestStack = null,
+        string $defaultDispatcher = 'event_dispatcher',
+    ) {
+        $this->defaultDispatcher = $defaultDispatcher;
+        if ($dispatchers instanceof EventDispatcherInterface) {
+            $dispatchers = [$this->defaultDispatcher => $dispatchers];
+        }
+        $this->dispatchers = $dispatchers ?? [];
+    }
+
+    public function collect(Request $request, Response $response, ?\Throwable $exception = null): void
     {
         $this->currentRequest = $this->requestStack && $this->requestStack->getMainRequest() !== $request ? $request : null;
-        $this->data = [
-            'called_listeners' => [],
-            'not_called_listeners' => [],
-            'orphaned_events' => [],
-        ];
-    }
-
-    public function reset()
-    {
         $this->data = [];
+    }
 
-        if ($this->dispatcher instanceof ResetInterface) {
-            $this->dispatcher->reset();
+    public function reset(): void
+    {
+        parent::reset();
+
+        foreach ($this->dispatchers as $dispatcher) {
+            if ($dispatcher instanceof ResetInterface) {
+                $dispatcher->reset();
+            }
         }
     }
 
-    public function lateCollect()
+    public function lateCollect(): void
     {
-        if ($this->dispatcher instanceof TraceableEventDispatcher) {
-            $this->setCalledListeners($this->dispatcher->getCalledListeners($this->currentRequest));
-            $this->setNotCalledListeners($this->dispatcher->getNotCalledListeners($this->currentRequest));
-            $this->setOrphanedEvents($this->dispatcher->getOrphanedEvents($this->currentRequest));
+        foreach ($this->dispatchers as $name => $dispatcher) {
+            if (!$dispatcher instanceof TraceableEventDispatcher) {
+                continue;
+            }
+
+            $this->setCalledListeners(self::removeStubs($dispatcher->getCalledListeners($this->currentRequest)), $name);
+            $this->setNotCalledListeners(self::removeStubs($dispatcher->getNotCalledListeners($this->currentRequest)), $name);
+            $this->setOrphanedEvents($dispatcher->getOrphanedEvents($this->currentRequest), $name);
+        }
+    }
+
+    public function getData(): array|Data
+    {
+        if (\is_array($this->data)) {
+            foreach ($this->data as $name => $dispatcherData) {
+                foreach (['called_listeners', 'not_called_listeners'] as $key) {
+                    foreach ($dispatcherData[$key] ?? [] as $i => $listener) {
+                        $this->data[$name][$key][$i]['stub'] ??= new ClassStub($listener['pretty'].'()', $listener['callable'] ?? null);
+                    }
+                }
+            }
+
+            $this->data = $this->cloneVar($this->data);
         }
 
-        $this->data = $this->cloneVar($this->data);
+        return $this->data;
     }
 
     /**
      * @see TraceableEventDispatcher
      */
-    public function setCalledListeners(array $listeners)
+    public function setCalledListeners(array $listeners, ?string $dispatcher = null): void
     {
-        $this->data['called_listeners'] = $listeners;
+        $this->data[$dispatcher ?? $this->defaultDispatcher]['called_listeners'] = $listeners;
     }
 
     /**
      * @see TraceableEventDispatcher
      */
-    public function getCalledListeners(): array|Data
+    public function getCalledListeners(?string $dispatcher = null): array|Data
     {
-        return $this->data['called_listeners'];
+        return $this->getData()[$dispatcher ?? $this->defaultDispatcher]['called_listeners'] ?? [];
     }
 
     /**
      * @see TraceableEventDispatcher
      */
-    public function setNotCalledListeners(array $listeners)
+    public function setNotCalledListeners(array $listeners, ?string $dispatcher = null): void
     {
-        $this->data['not_called_listeners'] = $listeners;
+        $this->data[$dispatcher ?? $this->defaultDispatcher]['not_called_listeners'] = $listeners;
     }
 
     /**
      * @see TraceableEventDispatcher
      */
-    public function getNotCalledListeners(): array|Data
+    public function getNotCalledListeners(?string $dispatcher = null): array|Data
     {
-        return $this->data['not_called_listeners'];
+        return $this->getData()[$dispatcher ?? $this->defaultDispatcher]['not_called_listeners'] ?? [];
     }
 
     /**
@@ -108,24 +134,35 @@ class EventDataCollector extends DataCollector implements LateDataCollectorInter
      *
      * @see TraceableEventDispatcher
      */
-    public function setOrphanedEvents(array $events)
+    public function setOrphanedEvents(array $events, ?string $dispatcher = null): void
     {
-        $this->data['orphaned_events'] = $events;
+        $this->data[$dispatcher ?? $this->defaultDispatcher]['orphaned_events'] = $events;
     }
 
     /**
      * @see TraceableEventDispatcher
      */
-    public function getOrphanedEvents(): array|Data
+    public function getOrphanedEvents(?string $dispatcher = null): array|Data
     {
-        return $this->data['orphaned_events'];
+        return $this->getData()[$dispatcher ?? $this->defaultDispatcher]['orphaned_events'] ?? [];
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getName(): string
     {
         return 'events';
+    }
+
+    /**
+     * Stubs are built back from the callables when the data is read, so that collecting doesn't load the classes of the listeners.
+     */
+    private static function removeStubs(array $listeners): array
+    {
+        foreach ($listeners as $i => $listener) {
+            if (isset($listener['callable'])) {
+                unset($listeners[$i]['stub']);
+            }
+        }
+
+        return $listeners;
     }
 }

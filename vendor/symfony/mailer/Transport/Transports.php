@@ -15,6 +15,7 @@ use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\InvalidArgumentException;
 use Symfony\Component\Mailer\Exception\LogicException;
 use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
 use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\RawMessage;
 
@@ -27,7 +28,7 @@ final class Transports implements TransportInterface
      * @var array<string, TransportInterface>
      */
     private array $transports = [];
-    private $default;
+    private TransportInterface $default;
 
     /**
      * @param iterable<string, TransportInterface> $transports
@@ -40,14 +41,14 @@ final class Transports implements TransportInterface
         }
 
         if (!$this->transports) {
-            throw new LogicException(sprintf('"%s" must have at least one transport configured.', __CLASS__));
+            throw new LogicException(\sprintf('"%s" must have at least one transport configured.', __CLASS__));
         }
     }
 
-    public function send(RawMessage $message, Envelope $envelope = null): ?SentMessage
+    public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
     {
         /** @var Message $message */
-        if (RawMessage::class === \get_class($message) || !$message->getHeaders()->has('X-Transport')) {
+        if (RawMessage::class === $message::class || !$message->getHeaders()->has('X-Transport')) {
             return $this->default->send($message, $envelope);
         }
 
@@ -56,7 +57,7 @@ final class Transports implements TransportInterface
         $headers->remove('X-Transport');
 
         if (!isset($this->transports[$transport])) {
-            throw new InvalidArgumentException(sprintf('The "%s" transport does not exist (available transports: "%s").', $transport, implode('", "', array_keys($this->transports))));
+            throw new InvalidArgumentException(\sprintf('The "%s" transport does not exist (available transports: "%s").', $transport, implode('", "', array_keys($this->transports))));
         }
 
         try {
@@ -71,5 +72,17 @@ final class Transports implements TransportInterface
     public function __toString(): string
     {
         return '['.implode(',', array_keys($this->transports)).']';
+    }
+
+    /**
+     * Stops the SMTP transports, which reconnect on the next message.
+     */
+    public function close(): void
+    {
+        foreach ($this->transports as $transport) {
+            if ($transport instanceof SmtpTransport || $transport instanceof SendmailTransport || $transport instanceof RoundRobinTransport) {
+                $transport->stop();
+            }
+        }
     }
 }

@@ -18,16 +18,16 @@ namespace Symfony\Component\HttpFoundation;
  *
  * @implements \IteratorAggregate<string, list<string|null>>
  */
-class HeaderBag implements \IteratorAggregate, \Countable
+class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 {
     protected const UPPER = '_ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     protected const LOWER = '-abcdefghijklmnopqrstuvwxyz';
 
     /**
-     * @var array<string, list<string|null>>
+     * @var array<list<string|null>>
      */
-    protected $headers = [];
-    protected $cacheControl = [];
+    protected array $headers = [];
+    protected array $cacheControl = [];
 
     public function __construct(array $headers = [])
     {
@@ -51,7 +51,7 @@ class HeaderBag implements \IteratorAggregate, \Countable
         foreach ($headers as $name => $values) {
             $name = ucwords($name, '-');
             foreach ($values as $value) {
-                $content .= sprintf("%-{$max}s %s\r\n", $name.':', $value);
+                $content .= \sprintf("%-{$max}s %s\r\n", $name.':', $value);
             }
         }
 
@@ -63,9 +63,9 @@ class HeaderBag implements \IteratorAggregate, \Countable
      *
      * @param string|null $key The name of the headers to return or null to get them all
      *
-     * @return array<string, array<int, string|null>>|array<int, string|null>
+     * @return ($key is null ? array<list<string|null>> : list<string|null>)
      */
-    public function all(string $key = null): array
+    public function all(?string $key = null): array
     {
         if (null !== $key) {
             return $this->headers[strtr($key, self::UPPER, self::LOWER)] ?? [];
@@ -81,22 +81,23 @@ class HeaderBag implements \IteratorAggregate, \Countable
      */
     public function keys(): array
     {
-        return array_keys($this->all());
+        return array_map(strval(...), array_keys($this->all()));
     }
 
     /**
      * Replaces the current HTTP headers by a new set.
      */
-    public function replace(array $headers = [])
+    public function replace(array $headers = []): void
     {
         $this->headers = [];
+        $this->cacheControl = [];
         $this->add($headers);
     }
 
     /**
      * Adds new headers the current HTTP headers set.
      */
-    public function add(array $headers)
+    public function add(array $headers): void
     {
         foreach ($headers as $key => $values) {
             $this->set($key, $values);
@@ -106,7 +107,7 @@ class HeaderBag implements \IteratorAggregate, \Countable
     /**
      * Returns the first header by name or the default one.
      */
-    public function get(string $key, string $default = null): ?string
+    public function get(string $key, ?string $default = null): ?string
     {
         $headers = $this->all($key);
 
@@ -118,7 +119,7 @@ class HeaderBag implements \IteratorAggregate, \Countable
             return null;
         }
 
-        return (string) $headers[0];
+        return $headers[0];
     }
 
     /**
@@ -127,20 +128,20 @@ class HeaderBag implements \IteratorAggregate, \Countable
      * @param string|string[]|null $values  The value or an array of values
      * @param bool                 $replace Whether to replace the actual value or not (true by default)
      */
-    public function set(string $key, string|array|null $values, bool $replace = true)
+    public function set(string $key, string|array|null $values, bool $replace = true): void
     {
         $key = strtr($key, self::UPPER, self::LOWER);
 
         if (\is_array($values)) {
             $values = array_values($values);
 
-            if (true === $replace || !isset($this->headers[$key])) {
+            if ($replace || !isset($this->headers[$key])) {
                 $this->headers[$key] = $values;
             } else {
                 $this->headers[$key] = array_merge($this->headers[$key], $values);
             }
         } else {
-            if (true === $replace || !isset($this->headers[$key])) {
+            if ($replace || !isset($this->headers[$key])) {
                 $this->headers[$key] = [$values];
             } else {
                 $this->headers[$key][] = $values;
@@ -165,13 +166,13 @@ class HeaderBag implements \IteratorAggregate, \Countable
      */
     public function contains(string $key, string $value): bool
     {
-        return \in_array($value, $this->all($key));
+        return \in_array($value, $this->all($key), true);
     }
 
     /**
      * Removes a header.
      */
-    public function remove(string $key)
+    public function remove(string $key): void
     {
         $key = strtr($key, self::UPPER, self::LOWER);
 
@@ -187,14 +188,14 @@ class HeaderBag implements \IteratorAggregate, \Countable
      *
      * @throws \RuntimeException When the HTTP header is not parseable
      */
-    public function getDate(string $key, \DateTime $default = null): ?\DateTimeInterface
+    public function getDate(string $key, ?\DateTimeInterface $default = null): ?\DateTimeImmutable
     {
         if (null === $value = $this->get($key)) {
-            return $default;
+            return null !== $default ? \DateTimeImmutable::createFromInterface($default) : null;
         }
 
-        if (false === $date = \DateTime::createFromFormat(\DATE_RFC2822, $value)) {
-            throw new \RuntimeException(sprintf('The "%s" HTTP header is not parseable (%s).', $key, $value));
+        if (null === $date = self::parseHttpDate($value)) {
+            throw new \RuntimeException(\sprintf('The "%s" HTTP header is not parseable (%s).', $key, $value));
         }
 
         return $date;
@@ -203,7 +204,7 @@ class HeaderBag implements \IteratorAggregate, \Countable
     /**
      * Adds a custom Cache-Control directive.
      */
-    public function addCacheControlDirective(string $key, bool|string $value = true)
+    public function addCacheControlDirective(string $key, bool|string $value = true): void
     {
         $this->cacheControl[$key] = $value;
 
@@ -229,7 +230,7 @@ class HeaderBag implements \IteratorAggregate, \Countable
     /**
      * Removes a Cache-Control directive.
      */
-    public function removeCacheControlDirective(string $key)
+    public function removeCacheControlDirective(string $key): void
     {
         unset($this->cacheControl[$key]);
 
@@ -243,7 +244,14 @@ class HeaderBag implements \IteratorAggregate, \Countable
      */
     public function getIterator(): \ArrayIterator
     {
-        return new \ArrayIterator($this->headers);
+        return new
+            /** @extends \ArrayIterator<string, list<string|null>> */
+            class($this->headers) extends \ArrayIterator {
+                public function key(): string
+                {
+                    return (string) parent::key();
+                }
+            };
     }
 
     /**
@@ -254,7 +262,7 @@ class HeaderBag implements \IteratorAggregate, \Countable
         return \count($this->headers);
     }
 
-    protected function getCacheControlHeader()
+    protected function getCacheControlHeader(): string
     {
         ksort($this->cacheControl);
 
@@ -266,8 +274,61 @@ class HeaderBag implements \IteratorAggregate, \Countable
      */
     protected function parseCacheControl(string $header): array
     {
+        // Fast path for plain tokens: no quotes, no escapes, no whitespace but spaces, at most one "=" per directive
+        if (!preg_match('/[^\x20-\x7E]|["\\\\]|=[^,=]*+=/', $header)) {
+            $directives = [];
+            foreach (explode(',', $header) as $directive) {
+                $directive = explode('=', $directive, 2);
+                $name = strtolower(trim($directive[0]));
+
+                if (isset($directive[1])) {
+                    $directives[$name] = trim($directive[1]);
+                } elseif ('' !== $name) {
+                    $directives[$name] = true;
+                }
+            }
+
+            return $directives;
+        }
+
         $parts = HeaderUtils::split($header, ',=');
 
         return HeaderUtils::combine($parts);
+    }
+
+    /**
+     * Parses a date in one of the three formats of RFC 9110 Section 5.6.7, in any letter case.
+     *
+     * As with \DATE_RFC2822, IMF-fixdate also accepts one-digit days and hours, zone abbreviations and numeric offsets.
+     */
+    private static function parseHttpDate(string $value): ?\DateTimeImmutable
+    {
+        $value = trim($value);
+
+        if (preg_match('/^([a-z]{3}), (\d{1,2}) ([a-z]{3}) (\d{4}) (\d{1,2}:\d\d:\d\d) ([a-z]+|[+-]\d{4})$/i', $value, $m)) {
+            [, $weekday, $day, $month, $year, $time, $zone] = $m;
+        } elseif (preg_match('/^([a-z]{6,9}), (\d\d)-([a-z]{3})-(\d\d) (\d\d:\d\d:\d\d) ([a-z]+|[+-]\d{4})$/i', $value, $m)) {
+            [, $weekday, $day, $month, $year, $time, $zone] = $m;
+
+            // a two-digit year that is more than 50 years in the future is in the past century
+            $year = (int) $year + 100 * intdiv($currentYear = (int) (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y'), 100);
+            $year -= $year > $currentYear + 50 ? 100 : 0;
+        } elseif (preg_match('/^([a-z]{3}) ([a-z]{3}) ([ \d]\d) (\d\d:\d\d:\d\d) (\d{4})$/i', $value, $m)) {
+            [, $weekday, $month, $day, $time, $year] = $m;
+            $zone = 'GMT';
+        } else {
+            return null;
+        }
+
+        if (false === $date = \DateTimeImmutable::createFromFormat('!j M Y H:i:s O', \sprintf('%d %s %d %s %s', $day, $month, $year, $time, $zone))) {
+            return null;
+        }
+
+        // reject out of range days or times, which PHP reports as warnings, and weekday names that don't match the date
+        if (false !== \DateTimeImmutable::getLastErrors() || 0 !== strcasecmp($weekday, $date->format(3 < \strlen($weekday) ? 'l' : 'D'))) {
+            return null;
+        }
+
+        return $date;
     }
 }

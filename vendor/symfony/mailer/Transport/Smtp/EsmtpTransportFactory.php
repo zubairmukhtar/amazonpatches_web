@@ -11,6 +11,8 @@
 
 namespace Symfony\Component\Mailer\Transport\Smtp;
 
+use Symfony\Component\Mailer\Exception\InvalidArgumentException;
+use Symfony\Component\Mailer\Exception\UnsupportedSchemeException;
 use Symfony\Component\Mailer\Transport\AbstractTransportFactory;
 use Symfony\Component\Mailer\Transport\Dsn;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
@@ -23,22 +25,43 @@ final class EsmtpTransportFactory extends AbstractTransportFactory
 {
     public function create(Dsn $dsn): TransportInterface
     {
-        $tls = 'smtps' === $dsn->getScheme() ? true : null;
+        if (!\in_array($dsn->getScheme(), $this->getSupportedSchemes(), true)) {
+            throw new UnsupportedSchemeException($dsn, 'smtp', $this->getSupportedSchemes());
+        }
+
+        $autoTls = '' === $dsn->getOption('auto_tls') || $dsn->getBooleanOption('auto_tls', true);
+        $tls = 'smtps' === $dsn->getScheme() ? true : ($autoTls ? null : false);
         $port = $dsn->getPort(0);
         $host = $dsn->getHost();
 
         $transport = new EsmtpTransport($host, $port, $tls, $this->dispatcher, $this->logger);
+        $transport->setAutoTls($autoTls);
+        $transport->setRequireTls($dsn->getBooleanOption('require_tls'));
 
-        if ('' !== $dsn->getOption('verify_peer') && !filter_var($dsn->getOption('verify_peer', true), \FILTER_VALIDATE_BOOLEAN)) {
-            /** @var SocketStream $stream */
-            $stream = $transport->getStream();
-            $streamOptions = $stream->getStreamOptions();
+        /** @var SocketStream $stream */
+        $stream = $transport->getStream();
+        if ('' !== $sourceIp = $dsn->getOption('source_ip', '')) {
+            $stream->setSourceIp($sourceIp);
+        }
 
+        if (null !== ($timeout = $dsn->getOption('timeout'))) {
+            if (!is_numeric($timeout) || (float) $timeout <= 0) {
+                throw new InvalidArgumentException(\sprintf('The "timeout" option is not valid: it must be a positive number of seconds, "%s" given.', $timeout));
+            }
+            $stream->setTimeout((float) $timeout);
+        }
+        $streamOptions = $stream->getStreamOptions();
+
+        if ('' !== $dsn->getOption('verify_peer') && !$dsn->getBooleanOption('verify_peer', true)) {
             $streamOptions['ssl']['verify_peer'] = false;
             $streamOptions['ssl']['verify_peer_name'] = false;
-
-            $stream->setStreamOptions($streamOptions);
         }
+
+        if (null !== $peerFingerprint = $dsn->getOption('peer_fingerprint')) {
+            $streamOptions['ssl']['peer_fingerprint'] = $peerFingerprint;
+        }
+
+        $stream->setStreamOptions($streamOptions);
 
         if ($user = $dsn->getUser()) {
             $transport->setUsername($user);
@@ -50,6 +73,10 @@ final class EsmtpTransportFactory extends AbstractTransportFactory
 
         if (null !== ($localDomain = $dsn->getOption('local_domain'))) {
             $transport->setLocalDomain($localDomain);
+        }
+
+        if (null !== ($maxPerSecond = $dsn->getOption('max_per_second'))) {
+            $transport->setMaxPerSecond((float) $maxPerSecond);
         }
 
         if (null !== ($restartThreshold = $dsn->getOption('restart_threshold'))) {

@@ -9,56 +9,56 @@
  */
 namespace SebastianBergmann\Comparator;
 
-use function get_class;
+use function assert;
 use function in_array;
 use function is_object;
 use function sprintf;
 use function substr_replace;
+use SebastianBergmann\Exporter\ObjectNotSupportedException;
 
 /**
- * Compares objects for equality.
+ * When an object exporter provides the representation for the objects that
+ * are compared then that representation is used for the comparison failure
+ * message. This does not apply to objects for which a comparator of their own
+ * exists: such a comparator is consulted before this one and the
+ * representation it provides always has precedence.
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for sebastian/comparator
+ *
+ * @internal This class is not covered by the backward compatibility promise for sebastian/comparator
  */
 class ObjectComparator extends ArrayComparator
 {
-    /**
-     * Returns whether the comparator can compare two values.
-     *
-     * @param mixed $expected The first value to compare
-     * @param mixed $actual   The second value to compare
-     *
-     * @return bool
-     */
-    public function accepts($expected, $actual)
+    public function accepts(mixed $expected, mixed $actual): bool
     {
         return is_object($expected) && is_object($actual);
     }
 
     /**
-     * Asserts that two values are equal.
-     *
-     * @param mixed $expected     First value to compare
-     * @param mixed $actual       Second value to compare
-     * @param float $delta        Allowed numerical distance between two values to consider them equal
-     * @param bool  $canonicalize Arrays are sorted before comparison when set to true
-     * @param bool  $ignoreCase   Case is ignored when set to true
-     * @param array $processed    List of already processed elements (used to prevent infinite recursion)
+     * @param array<mixed> $processed
      *
      * @throws ComparisonFailure
+     * @throws ObjectNotSupportedException
      */
-    public function assertEquals($expected, $actual, $delta = 0.0, $canonicalize = false, $ignoreCase = false, array &$processed = [])/*: void*/
+    public function assertEquals(mixed $expected, mixed $actual, float $delta = 0.0, bool $canonicalize = false, bool $ignoreCase = false, array &$processed = []): void
     {
-        if (get_class($actual) !== get_class($expected)) {
+        assert(is_object($expected));
+        assert(is_object($actual));
+
+        if ($actual::class !== $expected::class) {
+            $exporter = $this->exporter();
+
             throw new ComparisonFailure(
                 $expected,
                 $actual,
-                $this->exporter->export($expected),
-                $this->exporter->export($actual),
-                false,
+                $exporter->export($expected),
+                $exporter->export($actual),
                 sprintf(
                     '%s is not instance of expected class "%s".',
-                    $this->exporter->export($actual),
-                    get_class($expected)
-                )
+                    $exporter->export($actual),
+                    $expected::class,
+                ),
+                $this->contextLines(),
             );
         }
 
@@ -81,32 +81,45 @@ class ObjectComparator extends ArrayComparator
                     $delta,
                     $canonicalize,
                     $ignoreCase,
-                    $processed
+                    $processed,
                 );
             } catch (ComparisonFailure $e) {
+                $exporter = $this->exporter();
+
+                // An object exporter is responsible for the entire
+                // representation of the object it handles. Its representation
+                // is therefore used instead of the property-by-property
+                // representation that is built above.
+                if ($exporter->hasCustomRepresentationFor($expected) ||
+                    $exporter->hasCustomRepresentationFor($actual)) {
+                    throw new ComparisonFailure(
+                        $expected,
+                        $actual,
+                        $exporter->export($expected),
+                        $exporter->export($actual),
+                        'Failed asserting that two objects are equal.',
+                        $this->contextLines(),
+                    );
+                }
+
                 throw new ComparisonFailure(
                     $expected,
                     $actual,
                     // replace "Array" with "MyClass object"
-                    substr_replace($e->getExpectedAsString(), get_class($expected) . ' Object', 0, 5),
-                    substr_replace($e->getActualAsString(), get_class($actual) . ' Object', 0, 5),
-                    false,
-                    'Failed asserting that two objects are equal.'
+                    substr_replace($e->getExpectedAsString(), $expected::class . ' Object', 0, 5),
+                    substr_replace($e->getActualAsString(), $actual::class . ' Object', 0, 5),
+                    'Failed asserting that two objects are equal.',
+                    $this->contextLines(),
                 );
             }
         }
     }
 
     /**
-     * Converts an object to an array containing all of its private, protected
-     * and public properties.
-     *
-     * @param object $object
-     *
-     * @return array
+     * @return array<mixed>
      */
-    protected function toArray($object)
+    protected function toArray(object $object): array
     {
-        return $this->exporter->toArray($object);
+        return $this->exporter()->toArray($object);
     }
 }

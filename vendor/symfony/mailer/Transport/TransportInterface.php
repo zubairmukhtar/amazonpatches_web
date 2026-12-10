@@ -17,19 +17,17 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\RawMessage;
 
 /**
- * Interface for all mailer transports.
+ * Sends emails synchronously and returns information about the sent message.
  *
  * When sending emails, you should prefer MailerInterface implementations
  * as they allow asynchronous sending.
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-interface TransportInterface
+interface TransportInterface extends \Stringable
 {
     /**
      * @throws TransportExceptionInterface
      */
-    public function send(RawMessage $message, Envelope $envelope = null): ?SentMessage;
-
-    public function __toString(): string;
+    public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage;
 }

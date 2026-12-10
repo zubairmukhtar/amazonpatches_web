@@ -19,26 +19,47 @@ namespace Symfony\Component\HttpKernel\ControllerMetadata;
 final class ArgumentMetadataFactory implements ArgumentMetadataFactoryInterface
 {
     /**
-     * {@inheritdoc}
+     * Default values are read again and attributes are cloned on each call, so that callers never share objects.
+     *
+     * Static since it only holds what the code declares, which is the same for all instances.
+     *
+     * @var array<string, list<array{string, ?string, bool, ?\ReflectionParameter, bool, list<object>, string}>>
      */
-    public function createArgumentMetadata(string|object|array $controller): array
+    private static array $parametersCache = [];
+
+    public function createArgumentMetadata(string|object|array $controller, ?\ReflectionFunctionAbstract $reflector = null): array
     {
+        $reflector ??= new \ReflectionFunction($controller(...));
+
+        // anonymous closures and Closure::__invoke() have no name that tells them apart, so they are not cached
+        $key = match (true) {
+            $reflector instanceof \ReflectionMethod => \Closure::class === $reflector->class ? null : $reflector->class.'::'.$reflector->name,
+            $reflector instanceof \ReflectionFunction && !$reflector->isAnonymous() => $reflector->getClosureCalledClass()?->name.'::'.$reflector->name.'@'.$reflector->getClosureScopeClass()?->name,
+            default => null,
+        };
+        $parameters = null === $key ? $this->getParameters($reflector) : self::$parametersCache[$key] ??= $this->getParameters($reflector);
         $arguments = [];
 
-        if (\is_array($controller)) {
-            $reflection = new \ReflectionMethod($controller[0], $controller[1]);
-            $class = $reflection->class;
-        } elseif (\is_object($controller) && !$controller instanceof \Closure) {
-            $reflection = new \ReflectionMethod($controller, '__invoke');
-            $class = $reflection->class;
-        } else {
-            $reflection = new \ReflectionFunction($controller);
-            if ($class = str_contains($reflection->name, '{closure}') ? null : (\PHP_VERSION_ID >= 80111 ? $reflection->getClosureCalledClass() : $reflection->getClosureScopeClass())) {
-                $class = $class->name;
+        foreach ($parameters as [$name, $type, $isVariadic, $param, $isNullable, $attributes, $controllerName]) {
+            foreach ($attributes as $i => $attribute) {
+                $attributes[$i] = clone $attribute;
             }
+
+            $arguments[] = new ArgumentMetadata($name, $type, $isVariadic, null !== $param, $param?->getDefaultValue(), $isNullable, $attributes, $controllerName);
         }
 
-        foreach ($reflection->getParameters() as $param) {
+        return $arguments;
+    }
+
+    /**
+     * @return list<array{string, ?string, bool, ?\ReflectionParameter, bool, list<object>, string}>
+     */
+    private function getParameters(\ReflectionFunctionAbstract $reflector): array
+    {
+        $parameters = [];
+        $controllerName = $this->getPrettyName($reflector);
+
+        foreach ($reflector->getParameters() as $param) {
             $attributes = [];
             foreach ($param->getAttributes() as $reflectionAttribute) {
                 if (class_exists($reflectionAttribute->getName())) {
@@ -46,31 +67,41 @@ final class ArgumentMetadataFactory implements ArgumentMetadataFactoryInterface
                 }
             }
 
-            $arguments[] = new ArgumentMetadata($param->getName(), $this->getType($param, $class), $param->isVariadic(), $param->isDefaultValueAvailable(), $param->isDefaultValueAvailable() ? $param->getDefaultValue() : null, $param->allowsNull(), $attributes);
+            $parameters[] = [$param->getName(), $this->getType($param), $param->isVariadic(), $param->isDefaultValueAvailable() ? $param : null, $param->allowsNull(), $attributes, $controllerName];
         }
 
-        return $arguments;
+        return $parameters;
     }
 
     /**
      * Returns an associated type to the given parameter if available.
      */
-    private function getType(\ReflectionParameter $parameter, ?string $class): ?string
+    private function getType(\ReflectionParameter $parameter): ?string
     {
         if (!$type = $parameter->getType()) {
             return null;
         }
         $name = $type instanceof \ReflectionNamedType ? $type->getName() : (string) $type;
 
-        if (null !== $class) {
-            switch (strtolower($name)) {
-                case 'self':
-                    return $class;
-                case 'parent':
-                    return get_parent_class($class) ?: null;
-            }
+        return match (strtolower($name)) {
+            'self' => $parameter->getDeclaringClass()?->name,
+            'parent' => get_parent_class($parameter->getDeclaringClass()?->name ?? '') ?: null,
+            default => $name,
+        };
+    }
+
+    private function getPrettyName(\ReflectionFunctionAbstract $r): string
+    {
+        $name = $r->name;
+
+        if ($r instanceof \ReflectionMethod) {
+            return $r->class.'::'.$name;
         }
 
-        return $name;
+        if ($r->isAnonymous() || !$class = $r->getClosureCalledClass()) {
+            return $name;
+        }
+
+        return $class->name.'::'.$name;
     }
 }

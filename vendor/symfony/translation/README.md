@@ -6,8 +6,8 @@ The Translation component provides tools to internationalize your application.
 Getting Started
 ---------------
 
-```
-$ composer require symfony/translation
+```bash
+composer require symfony/translation
 ```
 
 ```php
@@ -26,12 +26,9 @@ echo $translator->trans('Hello World!'); // outputs « Bonjour ! »
 Sponsor
 -------
 
-The Translation component for Symfony 5.4/6.0 is [backed][1] by:
+This package is looking for a [backer][1].
 
- * [Crowdin][2], a cloud-based localization management software helping teams to go global and stay agile.
- * [Lokalise][3], a continuous localization and translation management platform that integrates into your development workflow so you can ship localized products, faster.
-
-Help Symfony by [sponsoring][4] its development!
+Help Symfony by [sponsoring][3] its development!
 
 Resources
 ---------
@@ -43,6 +40,4 @@ Resources
    in the [main Symfony repository](https://github.com/symfony/symfony)
 
 [1]: https://symfony.com/backers
-[2]: https://crowdin.com
-[3]: https://lokalise.com
-[4]: https://symfony.com/sponsor
+[3]: https://symfony.com/sponsor

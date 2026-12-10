@@ -64,6 +64,10 @@ class TestCommand extends Command
             $this->info('❌ The `flare` logging channel defined in the `logging` config file is not set to `flare`.');
         }
 
+        if ($this->config->get('ignition.with_stack_frame_arguments') && ini_get('zend.exception_ignore_args')) {
+            $this->info('⚠️ The `zend.exception_ignore_args` php ini setting is enabled. This will prevent Flare from showing stack trace arguments.');
+        }
+
         $this->info('✅ The Flare logging driver was configured correctly.');
 
         return $this;
@@ -109,9 +113,7 @@ class TestCommand extends Command
                 ['spatie/ignition', InstalledVersions::getVersion('spatie/ignition')],
                 ['spatie/laravel-ignition', InstalledVersions::getVersion('spatie/laravel-ignition')],
                 ['spatie/flare-client-php', InstalledVersions::getVersion('spatie/flare-client-php')],
-                /** @phpstan-ignore-next-line */
                 ['Curl', curl_version()['version'] ?? 'Unknown'],
-                /** @phpstan-ignore-next-line */
                 ['SSL', curl_version()['ssl_version'] ?? 'Unknown'],
             ]);
 

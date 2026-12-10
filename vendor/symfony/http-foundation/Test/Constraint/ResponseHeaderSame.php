@@ -16,40 +16,45 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ResponseHeaderSame extends Constraint
 {
-    private string $headerName;
-    private string $expectedValue;
+    private ?string $actualValue = null;
 
-    public function __construct(string $headerName, string $expectedValue)
-    {
-        $this->headerName = $headerName;
-        $this->expectedValue = $expectedValue;
+    public function __construct(
+        private string $headerName,
+        private string $expectedValue,
+    ) {
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toString(): string
     {
-        return sprintf('has header "%s" with value "%s"', $this->headerName, $this->expectedValue);
+        return \sprintf('has header "%s" with value "%s"', $this->headerName, $this->expectedValue);
     }
 
     /**
      * @param Response $response
-     *
-     * {@inheritdoc}
      */
     protected function matches($response): bool
     {
-        return $this->expectedValue === $response->headers->get($this->headerName, null);
+        $this->actualValue = $response->headers->get($this->headerName, null);
+
+        return $this->expectedValue === $this->actualValue;
     }
 
     /**
      * @param Response $response
-     *
-     * {@inheritdoc}
      */
     protected function failureDescription($response): string
     {
-        return 'the Response '.$this->toString();
+        $description = 'the Response '.$this->toString();
+
+        if (null === $this->actualValue) {
+            return $description.\sprintf(', header "%s" is not set', $this->headerName);
+        }
+
+        // nothing to add when both values match, which is the case when the assertion is negated
+        if ($this->expectedValue !== $this->actualValue) {
+            $description .= \sprintf(', value of header "%s" is "%s"', $this->headerName, $this->actualValue);
+        }
+
+        return $description;
     }
 }

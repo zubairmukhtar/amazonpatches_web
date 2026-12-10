@@ -9,43 +9,73 @@
  */
 namespace SebastianBergmann\ObjectReflector;
 
-use function count;
-use function explode;
-use function get_class;
-use function is_object;
+use function is_string;
+use function strrpos;
+use function substr;
 
-class ObjectReflector
+final class ObjectReflector
 {
     /**
-     * @param object $object
+     * Maps mangled property names to their unmangled representation, per class.
      *
-     * @throws InvalidArgumentException
+     * Only mangled names (those of declared private and protected properties)
+     * are cached; dynamic property names are never mangled and are used as-is.
+     *
+     * @var array<class-string, array<non-empty-string, string>>
      */
-    public function getAttributes($object): array
-    {
-        if (!is_object($object)) {
-            throw new InvalidArgumentException;
-        }
+    private static array $names = [];
 
-        $attributes = [];
-        $className  = get_class($object);
+    /**
+     * @return array<array-key, mixed>
+     */
+    public function getProperties(object $object): array
+    {
+        $properties  = [];
+        $className   = $object::class;
+        $cachedNames = self::$names[$className] ?? [];
 
         foreach ((array) $object as $name => $value) {
-            $name = explode("\0", (string) $name);
+            /*
+             * Names of public (and dynamic) properties are not mangled and
+             * therefore need no processing at all.
+             */
+            if (!is_string($name) || $name === '' || $name[0] !== "\0") {
+                $properties[$name] = $value;
 
-            if (count($name) === 1) {
-                $name = $name[0];
-            } else {
-                if ($name[1] !== $className) {
-                    $name = $name[1] . '::' . $name[2];
-                } else {
-                    $name = $name[2];
-                }
+                continue;
             }
 
-            $attributes[$name] = $value;
+            if (isset($cachedNames[$name])) {
+                $properties[$cachedNames[$name]] = $value;
+
+                continue;
+            }
+
+            /*
+             * The name of a private property is mangled to "\0Class\0property",
+             * that of a protected property to "\0*\0property". The name of an
+             * anonymous class contains a null byte itself, so the separator has
+             * to be searched for from the end of the string.
+             */
+            $separator = strrpos($name, "\0");
+
+            if ($separator === false || $separator < 1) {
+                $properties[$name] = $value;
+
+                continue;
+            }
+
+            $declaringClass = substr($name, 1, $separator - 1);
+            $propertyName   = substr($name, $separator + 1);
+
+            $unmangledName = $declaringClass === $className ? $propertyName : $declaringClass . '::' . $propertyName;
+
+            $cachedNames[$name]      = $unmangledName;
+            self::$names[$className] = $cachedNames;
+
+            $properties[$unmangledName] = $value;
         }
 
-        return $attributes;
+        return $properties;
     }
 }

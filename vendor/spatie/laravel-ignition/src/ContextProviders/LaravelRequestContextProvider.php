@@ -10,7 +10,7 @@ use Throwable;
 
 class LaravelRequestContextProvider extends RequestContextProvider
 {
-    protected null|SymphonyRequest|LaravelRequest $request;
+    protected LaravelRequest|SymphonyRequest|null $request;
 
     public function __construct(LaravelRequest $request)
     {
@@ -51,7 +51,6 @@ class LaravelRequestContextProvider extends RequestContextProvider
     public function getRoute(): array|null
     {
         /**
-         * @phpstan-ignore-next-line
          * @var \Illuminate\Routing\Route|null $route
          */
         $route = $this->request->route();

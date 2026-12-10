@@ -12,6 +12,7 @@
 namespace Symfony\Component\Mime\Header;
 
 use Symfony\Component\Mime\Encoder\QpMimeHeaderEncoder;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 
 /**
  * An abstract base MIME Header.
@@ -31,10 +32,14 @@ abstract class AbstractHeader implements HeaderInterface
 
     public function __construct(string $name)
     {
+        if (!preg_match('/^[\x21-\x7E]++$/D', $name)) {
+            throw new RfcComplianceException(sprintf('The header name "%s" contains characters that are not allowed in a header name.', $name));
+        }
+
         $this->name = $name;
     }
 
-    public function setCharset(string $charset)
+    public function setCharset(string $charset): void
     {
         $this->charset = $charset;
     }
@@ -49,7 +54,7 @@ abstract class AbstractHeader implements HeaderInterface
      *
      * For example, for US English, 'en-us'.
      */
-    public function setLanguage(string $lang)
+    public function setLanguage(string $lang): void
     {
         $this->lang = $lang;
     }
@@ -64,7 +69,7 @@ abstract class AbstractHeader implements HeaderInterface
         return $this->name;
     }
 
-    public function setMaxLineLength(int $lineLength)
+    public function setMaxLineLength(int $lineLength): void
     {
         $this->lineLength = $lineLength;
     }
@@ -80,7 +85,7 @@ abstract class AbstractHeader implements HeaderInterface
     }
 
     /**
-     * Produces a compliant, formatted RFC 2822 'phrase' based on the string given.
+     * Produces a compliant, formatted RFC 5322 'phrase' based on the string given.
      *
      * @param string $string  as displayed
      * @param bool   $shorten the first line to make remove for header name
@@ -127,7 +132,7 @@ abstract class AbstractHeader implements HeaderInterface
         $value = '';
         $tokens = $this->getEncodableWordTokens($input);
         foreach ($tokens as $token) {
-            // See RFC 2822, Sect 2.2 (really 2.2 ??)
+            // See RFC 5322, Sect 2.2 (really 2.2 ??)
             if ($this->tokenNeedsEncoding($token)) {
                 // Don't encode starting WSP
                 $firstChar = substr($token, 0, 1);
@@ -152,7 +157,7 @@ abstract class AbstractHeader implements HeaderInterface
 
     protected function tokenNeedsEncoding(string $token): bool
     {
-        return (bool) preg_match('~[\x00-\x08\x10-\x19\x7F-\xFF\r\n]~', $token);
+        return preg_match('~[\x00-\x08\x0A-\x1F\x7F-\xFF]~', $token);
     }
 
     /**
@@ -178,6 +183,21 @@ abstract class AbstractHeader implements HeaderInterface
         }
         if ('' !== $encodedToken) {
             $tokens[] = $encodedToken;
+        }
+
+        $i = 1;
+        while (isset($tokens[$i + 1])) {
+            // whitespace-only token(s) between 2 encoded tokens; a gap of N spaces yields N - 1 of them
+            $j = $i;
+            while (preg_match('~^[\t ]+$~', $tokens[$j] ?? '')) {
+                ++$j;
+            }
+            if ($j > $i && isset($tokens[$j]) && $this->tokenNeedsEncoding($tokens[$i - 1]) && $this->tokenNeedsEncoding($tokens[$j])) {
+                $tokens[$i - 1] .= implode('', \array_slice($tokens, $i, 1 + $j - $i));
+                array_splice($tokens, $i, 1 + $j - $i);
+            } else {
+                ++$i;
+            }
         }
 
         return $tokens;
@@ -229,11 +249,9 @@ abstract class AbstractHeader implements HeaderInterface
     /**
      * Generate a list of all tokens in the final header.
      */
-    protected function toTokens(string $string = null): array
+    protected function toTokens(?string $string = null): array
     {
-        if (null === $string) {
-            $string = $this->getBodyAsString();
-        }
+        $string ??= $this->getBodyAsString();
 
         $tokens = [];
         // Generate atoms; split at all invisible boundaries followed by WSP
@@ -249,7 +267,7 @@ abstract class AbstractHeader implements HeaderInterface
 
     /**
      * Takes an array of tokens which appear in the header and turns them into
-     * an RFC 2822 compliant string, adding FWSP where needed.
+     * an RFC 5322 compliant string, adding FWSP where needed.
      *
      * @param string[] $tokens
      */
@@ -263,8 +281,8 @@ abstract class AbstractHeader implements HeaderInterface
         // Build all tokens back into compliant header
         foreach ($tokens as $i => $token) {
             // Line longer than specified maximum or token was just a new line
-            if (("\r\n" === $token) ||
-                ($i > 0 && \strlen($currentLine.$token) > $this->lineLength)
+            if (("\r\n" === $token)
+                || ($i > 0 && \strlen($currentLine.$token) > $this->lineLength)
                 && '' !== $currentLine) {
                 $headerLines[] = '';
                 $currentLine = &$headerLines[$lineCount++];
@@ -276,7 +294,7 @@ abstract class AbstractHeader implements HeaderInterface
             }
         }
 
-        // Implode with FWS (RFC 2822, 2.2.3)
+        // Implode with FWS (RFC 5322, 2.2.3)
         return implode("\r\n", $headerLines);
     }
 }

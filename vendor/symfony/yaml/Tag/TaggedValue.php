@@ -12,18 +12,17 @@
 namespace Symfony\Component\Yaml\Tag;
 
 /**
+ * Represents a YAML tagged value, storing its tag and the value associated with it.
+ *
  * @author Nicolas Grekas <p@tchwork.com>
  * @author Guilhem N. <egetick@gmail.com>
  */
 final class TaggedValue
 {
-    private string $tag;
-    private mixed $value;
-
-    public function __construct(string $tag, mixed $value)
-    {
-        $this->tag = $tag;
-        $this->value = $value;
+    public function __construct(
+        private string $tag,
+        private mixed $value,
+    ) {
     }
 
     public function getTag(): string
@@ -31,7 +30,7 @@ final class TaggedValue
         return $this->tag;
     }
 
-    public function getValue()
+    public function getValue(): mixed
     {
         return $this->value;
     }

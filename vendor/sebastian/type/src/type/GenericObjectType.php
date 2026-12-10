@@ -9,12 +9,12 @@
  */
 namespace SebastianBergmann\Type;
 
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise for this library
+ */
 final class GenericObjectType extends Type
 {
-    /**
-     * @var bool
-     */
-    private $allowsNull;
+    private bool $allowsNull;
 
     public function __construct(bool $nullable)
     {
@@ -27,13 +27,12 @@ final class GenericObjectType extends Type
             return true;
         }
 
-        if (!$other instanceof ObjectType) {
-            return false;
-        }
-
-        return true;
+        return $other instanceof ObjectType;
     }
 
+    /**
+     * @return 'object'
+     */
     public function name(): string
     {
         return 'object';
@@ -44,9 +43,6 @@ final class GenericObjectType extends Type
         return $this->allowsNull;
     }
 
-    /**
-     * @psalm-assert-if-true GenericObjectType $this
-     */
     public function isGenericObject(): bool
     {
         return true;

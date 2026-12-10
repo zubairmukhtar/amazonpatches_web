@@ -1,9 +1,67 @@
 CHANGELOG
 =========
 
+8.2
+---
+
+ * Add support for the `!!null`, `!!bool` and `!!int` tags, and accept quoted values for them and for `!!float`
+ * Throw a `ParseException` when the value of a `!!float` tag is not a valid float, instead of casting it to `0.0`
+ * Add a `gitlab` output format to the `lint:yaml` command
+ * Add the `Schema` namespace with `SchemaValidatorInterface`, `SchemaResolverInterface` and their `SchemaValidator` and `FileHeaderSchemaResolver` implementations, to validate data against a JSON Schema
+ * Add JSON Schema validation to the `lint:yaml` command when `opis/json-schema` is installed, with the `--check-schema`/`--no-check-schema` and `--schema` options and the `# yaml-language-server: $schema=` / `# $schema:` file headers, where `none` turns the validation off
+ * Add support for parsing a block scalar, optionally tagged, as the root node of a document
+ * Require the `PARSE_CUSTOM_TAGS` flag for custom tags on block scalars, as on other values
+ * Resolve built-in tags on block scalars as on inline scalars, and throw on the ones that are not implemented
+
+8.0
+---
+
+ * Remove support for parsing duplicate mapping keys whose value is `null`
+
+7.3
+---
+
+ * Add compact nested mapping support by using the `Yaml::DUMP_COMPACT_NESTED_MAPPING` flag
+ * Add the `Yaml::DUMP_FORCE_DOUBLE_QUOTES_ON_VALUES` flag to enforce double quotes around string values
+
+7.2
+---
+
+ * Deprecate parsing duplicate mapping keys whose value is `null`
+ * Add support for dumping `null` as an empty value by using the `Yaml::DUMP_NULL_AS_EMPTY` flag
+
+7.1
+---
+
+ * Add support for getting all the enum cases with `!php/enum Foo`
+
+7.0
+---
+
+ * Remove the `!php/const:` tag, use `!php/const` instead (without the colon)
+
+6.3
+---
+
+ * Add support to dump int keys as strings by using the `Yaml::DUMP_NUMERIC_KEY_AS_STRING` flag
+
+6.2
+---
+
+ * Add support for `!php/enum` and `!php/enum *->value`
+ * Deprecate the `!php/const:` tag in key which will be replaced by the `!php/const` tag (without the colon) since 3.4
+
+6.1
+---
+
+ * In cases where it will likely improve readability, strings containing single quotes will be double-quoted
+
 5.4
 ---
 
+ * Add a `$maxNestingLevel` argument to `Parser::__construct()`, `Yaml::parse()` and `Yaml::parseFile()` to bound recursion depth (default 128)
+ * Add a `$maxAliasesForCollections` argument to `Parser::__construct()`, `Yaml::parse()` and `Yaml::parseFile()` to bound alias expansion of collection values (default 128)
+ * Add `Yaml::PARSE_EXCEPTION_ON_ALIAS` to reject YAML aliases while parsing untrusted input
  * Add new `lint:yaml dirname --exclude=/dirname/foo.yaml --exclude=/dirname/bar.yaml`
    option to exclude one or more specific files from multiple file list
  * Allow negatable for the parse tags option with `--no-parse-tags`
